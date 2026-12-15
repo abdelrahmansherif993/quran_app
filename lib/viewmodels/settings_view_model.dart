@@ -7,7 +7,11 @@ import '../providers/core_providers.dart';
 
 class SettingsViewModel extends Notifier<ReaderSettings> {
   @override
-  ReaderSettings build() => ref.read(settingsRepositoryProvider).load();
+  ReaderSettings build() {
+    final settings = ref.read(settingsRepositoryProvider).load();
+    ref.read(screenAwakeProvider).set(on: settings.keepScreenOn);
+    return settings;
+  }
 
   void setFontSize(double size) => _update(
     state.copyWith(
@@ -23,6 +27,13 @@ class SettingsViewModel extends Notifier<ReaderSettings> {
 
   void setReadingMode(ReadingMode mode) =>
       _update(state.copyWith(readingMode: mode));
+
+  void setUiScale(UiScale scale) => _update(state.copyWith(uiScale: scale));
+
+  void setKeepScreenOn(bool on) {
+    _update(state.copyWith(keepScreenOn: on));
+    ref.read(screenAwakeProvider).set(on: on);
+  }
 
   void _update(ReaderSettings next) {
     state = next;

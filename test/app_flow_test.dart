@@ -7,7 +7,9 @@ import 'package:quran_app/providers/core_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('main user flow: read, index, bookmark, settings', (tester) async {
+  testWidgets('main user flow: read, index, bookmark, settings', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
     SharedPreferences.setMockInitialValues({});
@@ -48,9 +50,13 @@ void main() {
       await tester.tap(find.text('تكبير'));
       await tester.pump();
     }
+    await tester.ensureVisible(find.text('ليلي'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ليلي'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(20, 120));
+    await tester.ensureVisible(find.text('تم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تم')); // close the sheet
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('الفهرس'));
     await tester.pumpAndSettle();

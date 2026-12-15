@@ -5,7 +5,6 @@ import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../core/constants.dart';
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/reader_palette.dart';
 import '../../../data/models/verse_ref.dart';
 import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
@@ -84,7 +83,7 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
       children: [
         Expanded(
           child: LibraryTheme(
-            isDark: settings.themeMode == ReaderThemeMode.night,
+            isDark: palette.isDark,
             textColor: palette.text,
             child: QuranSurahListView(
               key: ValueKey(surah),
@@ -93,7 +92,14 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
               itemPositionsListener: _positions,
               initialScrollIndex: _start.verse == 1 ? 0 : _start.verse,
               fontSize: settings.fontSize,
-              isDarkMode: settings.themeMode == ReaderThemeMode.night,
+              isDarkMode: palette.isDark,
+              ayahStyle: palette.isHighContrast
+                  ? QuranTextStyles.hafsStyle(
+                      fontSize: settings.fontSize,
+                      color: palette.text,
+                      height: 1.8,
+                    ).copyWith(fontWeight: FontWeight.w700)
+                  : null,
               highlights: [
                 if (selected != null && selected.surah == surah)
                   HighlightVerse(

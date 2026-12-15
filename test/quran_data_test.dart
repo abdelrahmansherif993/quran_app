@@ -9,7 +9,9 @@ import 'package:quran_app/viewmodels/reader_view_model.dart';
 import 'package:quran_app/viewmodels/settings_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<ProviderContainer> _container([Map<String, Object> values = const {}]) async {
+Future<ProviderContainer> _container([
+  Map<String, Object> values = const {},
+]) async {
   SharedPreferences.setMockInitialValues(values);
   final prefs = await SharedPreferences.getInstance();
   final container = ProviderContainer(

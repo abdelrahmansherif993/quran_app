@@ -4,7 +4,10 @@ import 'package:material_ui/material_ui.dart';
 enum ReaderThemeMode {
   cream('كريمي'),
   white('أبيض'),
-  night('ليلي');
+  night('ليلي'),
+
+  /// White on black with bold words, for weak eyesight.
+  highContrast('تباين عالي');
 
   const ReaderThemeMode(this.label);
   final String label;
@@ -25,6 +28,7 @@ class ReaderPalette {
     required this.highlight,
     required this.accent,
     required this.brightness,
+    this.isHighContrast = false,
   });
 
   final Color background;
@@ -38,6 +42,9 @@ class ReaderPalette {
   final Color highlight;
   final Color accent;
   final Brightness brightness;
+
+  /// High contrast: everything bold and outlined.
+  final bool isHighContrast;
 
   static ReaderPalette of(ReaderThemeMode mode) => switch (mode) {
     ReaderThemeMode.cream => const ReaderPalette(
@@ -79,5 +86,21 @@ class ReaderPalette {
       accent: Color(0xFFD9A066),
       brightness: Brightness.dark,
     ),
+    ReaderThemeMode.highContrast => const ReaderPalette(
+      background: Color(0xFF000000),
+      text: Color(0xFFFFFFFF),
+      muted: Color(0xFFFFFFFF),
+      chrome: Color(0xFF000000),
+      chromeBorder: Color(0xFFFFFFFF),
+      markerFill: Color(0xFFFFD400),
+      markerRing: Color(0xFFFFFFFF),
+      markerInner: Color(0xFF000000),
+      highlight: Color(0x66FFD400),
+      accent: Color(0xFFFFD400),
+      brightness: Brightness.dark,
+      isHighContrast: true,
+    ),
   };
+
+  bool get isDark => brightness == Brightness.dark;
 }

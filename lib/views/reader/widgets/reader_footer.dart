@@ -47,7 +47,12 @@ class _Chip extends StatelessWidget {
     final palette = context.palette;
     return Material(
       color: palette.chrome,
-      shape: StadiumBorder(side: BorderSide(color: palette.chromeBorder)),
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: palette.chromeBorder,
+          width: palette.isHighContrast ? 2 : 1,
+        ),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,

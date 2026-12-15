@@ -1,4 +1,8 @@
 abstract final class AppConstants {
+  /// "Birr": kindness and honor, as in kindness to one's parents.
+  /// A clear, simple mushaf made for older readers.
+  static const appName = 'مصحف البِرّ';
+
   static const totalPages = 604;
   static const totalSurahs = 114;
   static const totalJuz = 30;

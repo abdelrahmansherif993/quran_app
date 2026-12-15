@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/constants.dart';
 import 'core/theme/app_theme.dart';
 import 'viewmodels/settings_view_model.dart';
 import 'views/reader/reader_screen.dart';
@@ -13,13 +14,29 @@ class QuranApp extends ConsumerWidget {
     final themeMode = ref.watch(
       settingsViewModelProvider.select((s) => s.themeMode),
     );
+    final uiScale = ref.watch(
+      settingsViewModelProvider.select((s) => s.uiScale),
+    );
     return MaterialApp(
-      title: 'المصحف',
+      title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.build(themeMode),
       locale: const Locale('ar'),
       supportedLocales: const [Locale('ar')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // The app-wide size setting multiplies the phone's own text size
+      // (kept within a range the layouts are tested at).
+      builder: (context, child) {
+        final system = MediaQuery.textScalerOf(context)
+            .scale(1)
+            .clamp(1.0, 1.3);
+        final scale = (system * uiScale.factor).clamp(1.0, 1.6);
+        return MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(scale)),
+          child: child!,
+        );
+      },
       home: const ReaderScreen(),
     );
   }

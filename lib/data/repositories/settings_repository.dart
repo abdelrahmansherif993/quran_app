@@ -20,12 +20,19 @@ class SettingsRepository {
       (m) => m.name == _prefs.mode,
       orElse: () => ReadingMode.mushaf,
     ),
+    uiScale: UiScale.values.firstWhere(
+      (m) => m.name == _prefs.uiScale,
+      orElse: () => UiScale.normal,
+    ),
+    keepScreenOn: _prefs.keepScreenOn ?? true,
   );
 
   Future<void> save(ReaderSettings settings) async {
     await _prefs.setFontSize(settings.fontSize);
     await _prefs.setTheme(settings.themeMode.name);
     await _prefs.setMode(settings.readingMode.name);
+    await _prefs.setUiScale(settings.uiScale.name);
+    await _prefs.setKeepScreenOn(settings.keepScreenOn);
   }
 
   int get lastReadPage =>

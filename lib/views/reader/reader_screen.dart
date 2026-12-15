@@ -8,12 +8,14 @@ import '../../providers/core_providers.dart';
 import '../../viewmodels/reader_view_model.dart';
 import '../../viewmodels/settings_view_model.dart';
 import '../index/index_screen.dart';
+import '../wird/wird_screen.dart';
 import 'widgets/large_text_view.dart';
 import 'widgets/mushaf_view.dart';
 import 'widgets/reader_footer.dart';
 import 'widgets/reader_top_bar.dart';
 import 'widgets/settings_sheet.dart';
 import 'widgets/verse_actions_sheet.dart';
+import 'widgets/wird_bar.dart';
 
 /// Home screen: the Quran, opened at the last page read.
 class ReaderScreen extends ConsumerWidget {
@@ -32,6 +34,9 @@ class ReaderScreen extends ConsumerWidget {
     void openIndex() =>
         Navigator.of(context)
             .push(MaterialPageRoute<void>(builder: (_) => const IndexScreen()));
+    void openWird() =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => const WirdScreen()));
 
     Future<void> onVerse(VerseRef verse) async {
       final vm = ref.read(readerViewModelProvider.notifier)..selectVerse(verse);
@@ -50,6 +55,7 @@ class ReaderScreen extends ConsumerWidget {
             ReaderTopBar(
               page: page,
               onOpenIndex: openIndex,
+              onOpenWird: openWird,
               onOpenSettings: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -61,6 +67,7 @@ class ReaderScreen extends ConsumerWidget {
                   ? MushafView(onVerse: onVerse)
                   : LargeTextView(onVerse: onVerse),
             ),
+            WirdBar(page: page, onOpen: openWird),
             Divider(height: 1, color: context.palette.chromeBorder),
             ReaderFooter(
               title: repo.pageTitle(page),

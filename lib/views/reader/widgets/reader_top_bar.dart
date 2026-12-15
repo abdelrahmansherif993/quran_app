@@ -12,11 +12,13 @@ class ReaderTopBar extends ConsumerWidget {
     required this.page,
     required this.onOpenIndex,
     required this.onOpenSettings,
+    required this.onOpenWird,
   });
 
   final int page;
   final VoidCallback onOpenIndex;
   final VoidCallback onOpenSettings;
+  final VoidCallback onOpenWird;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -62,21 +64,31 @@ class ReaderTopBar extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
             decoration: BoxDecoration(
-              color: palette.chromeBorder.withValues(alpha: 0.6),
+              color: palette.isHighContrast
+                  ? palette.background
+                  : palette.chromeBorder.withValues(alpha: 0.6),
               borderRadius: BorderRadius.circular(14),
+              border: palette.isHighContrast
+                  ? Border.all(color: palette.text, width: 2)
+                  : null,
             ),
             child: Text(
               ArabicUtils.toArabicDigits(page),
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: palette.muted,
+                color: palette.isHighContrast ? palette.text : palette.muted,
               ),
             ),
           ),
           const Spacer(),
           _Capsule(
             children: [
+              _BarButton(
+                icon: Icons.event_available_rounded,
+                tooltip: 'وِردي اليومي',
+                onTap: onOpenWird,
+              ),
               _BarButton(
                 icon: Icons.tune_rounded,
                 tooltip: 'الإعدادات',
@@ -101,7 +113,10 @@ class _Capsule extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.chrome,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: palette.chromeBorder),
+        border: Border.all(
+          color: palette.chromeBorder,
+          width: palette.isHighContrast ? 2 : 1,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -130,7 +145,8 @@ class _BarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    icon: Icon(icon, size: 32),
+    // Grows with the app-wide size setting.
+    icon: Icon(icon, size: MediaQuery.textScalerOf(context).scale(30)),
     tooltip: tooltip,
     color: color ?? context.palette.text,
     onPressed: onTap,

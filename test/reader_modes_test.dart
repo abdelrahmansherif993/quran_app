@@ -38,7 +38,9 @@ void main() {
     expect(find.text('سورة البقرة'), findsOneWidget);
   });
 
-  testWidgets('large-text mode: surah list, next/previous surah', (tester) async {
+  testWidgets('large-text mode: surah list, next/previous surah', (
+    tester,
+  ) async {
     final c = await _pumpApp(tester, {
       'reader.lastPage': 1,
       'reader.mode': 'largeText',
@@ -49,7 +51,9 @@ void main() {
     await tester.tap(find.text('السورة التالية'));
     await tester.pumpAndSettle();
     expect(c.read(readerViewModelProvider).currentPage, 2); // Al-Baqarah
-    final list = tester.widget<QuranSurahListView>(find.byType(QuranSurahListView));
+    final list = tester.widget<QuranSurahListView>(
+      find.byType(QuranSurahListView),
+    );
     expect(list.surahNumber, 2);
 
     await tester.longPressAt(tester.getCenter(find.byType(QuranSurahListView)));
@@ -61,7 +65,9 @@ void main() {
     await tester.tap(find.text('السورة السابقة'));
     await tester.pumpAndSettle();
     expect(
-      tester.widget<QuranSurahListView>(find.byType(QuranSurahListView)).surahNumber,
+      tester
+          .widget<QuranSurahListView>(find.byType(QuranSurahListView))
+          .surahNumber,
       1,
     );
   });
@@ -74,12 +80,16 @@ void main() {
     await tester.pumpAndSettle();
     // Page 293 starts with the end of Al-Isra.
     expect(
-      tester.widget<QuranSurahListView>(find.byType(QuranSurahListView)).surahNumber,
+      tester
+          .widget<QuranSurahListView>(find.byType(QuranSurahListView))
+          .surahNumber,
       17,
     );
     await tester.tap(find.text('صفحات المصحف'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(20, 120));
+    await tester.ensureVisible(find.text('تم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تم'));
     await tester.pumpAndSettle();
     expect(find.byType(QuranPageView), findsOneWidget);
     expect(c.read(readerViewModelProvider).currentPage, 293);
@@ -97,7 +107,9 @@ void main() {
     expect(_page(22), findsWidgets);
   });
 
-  testWidgets('long-press on a verse opens copy / bookmark actions', (tester) async {
+  testWidgets('long-press on a verse opens copy / bookmark actions', (
+    tester,
+  ) async {
     await _pumpApp(tester, {'reader.lastPage': 6});
     final view = find.byType(QuranPageView);
     await tester.longPressAt(tester.getCenter(view));

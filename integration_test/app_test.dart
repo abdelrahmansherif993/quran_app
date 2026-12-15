@@ -75,9 +75,13 @@ void main() {
       await tester.pump();
     }
     await shot(tester, '06_settings_large_text');
+    await tester.ensureVisible(find.text('ليلي'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ليلي'));
     await tester.pumpAndSettle();
-    await tester.tapAt(const Offset(20, 120)); // close the sheet
+    await tester.ensureVisible(find.text('تم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تم')); // close the sheet
     await tester.pumpAndSettle();
     await shot(tester, '07_large_text_night');
 
@@ -88,5 +92,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('الكهف'), findsWidgets);
     await shot(tester, '08_bookmarks');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    Future<void> setting(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+
+    // Older readers: high contrast, bigger words and buttons, mushaf pages.
+    await tester.tap(find.byTooltip('الإعدادات'));
+    await tester.pumpAndSettle();
+    await setting('صفحات المصحف');
+    await setting('تباين عالي');
+    await setting('كبير جدًا');
+    await shot(tester, '09_settings_high_contrast');
+    await setting('تم');
+    await shot(tester, '10_high_contrast_page');
+
+    // Daily wird: pick 30 days (a juz a day), start reading.
+    await tester.tap(find.byTooltip('وِردي اليومي'));
+    await tester.pumpAndSettle();
+    await shot(tester, '11_wird_choose');
+    await tester.tap(find.textContaining('جزء كل يوم'));
+    await tester.pumpAndSettle();
+    expect(find.text('من صفحة ١\nإلى صفحة ٢١'), findsOneWidget);
+    await shot(tester, '12_wird_today');
+    await tester.tap(find.text('ابدأ القراءة'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورد اليوم: صفحة ١ من ٢١'), findsOneWidget);
+    await shot(tester, '13_wird_reading');
   });
 }

@@ -5,12 +5,26 @@ import 'reader_palette.dart';
 abstract final class AppTheme {
   static ThemeData build(ReaderThemeMode mode) {
     final palette = ReaderPalette.of(mode);
-    final scheme = ColorScheme.fromSeed(
+    final highContrast = mode == ReaderThemeMode.highContrast;
+    var scheme = ColorScheme.fromSeed(
       seedColor: const Color(0xFF8A6D3B),
       brightness: palette.brightness,
     ).copyWith(surface: palette.background);
+    if (highContrast) {
+      scheme = scheme.copyWith(
+        primary: palette.accent,
+        onPrimary: Colors.black,
+        secondaryContainer: palette.accent,
+        onSecondaryContainer: Colors.black,
+        onSurface: palette.text,
+        onSurfaceVariant: palette.text,
+        outline: palette.text,
+        outlineVariant: palette.text,
+        surfaceContainerHighest: palette.background,
+      );
+    }
 
-    return ThemeData(
+    final base = ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
       scaffoldBackgroundColor: palette.background,
@@ -23,8 +37,43 @@ abstract final class AppTheme {
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.chrome,
         showDragHandle: true,
+        shape: highContrast
+            ? RoundedRectangleBorder(
+                side: BorderSide(color: palette.text, width: 2),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(28),
+                ),
+              )
+            : null,
+      ),
+      dividerTheme: DividerThemeData(
+        color: palette.chromeBorder,
+        thickness: highContrast ? 2 : null,
       ),
       extensions: [ReaderPaletteExtension(palette)],
+    );
+    if (!highContrast) return base;
+    return base.copyWith(textTheme: _bold(base.textTheme));
+  }
+
+  static TextTheme _bold(TextTheme t) {
+    TextStyle? b(TextStyle? s) => s?.copyWith(fontWeight: FontWeight.w800);
+    return t.copyWith(
+      displayLarge: b(t.displayLarge),
+      displayMedium: b(t.displayMedium),
+      displaySmall: b(t.displaySmall),
+      headlineLarge: b(t.headlineLarge),
+      headlineMedium: b(t.headlineMedium),
+      headlineSmall: b(t.headlineSmall),
+      titleLarge: b(t.titleLarge),
+      titleMedium: b(t.titleMedium),
+      titleSmall: b(t.titleSmall),
+      bodyLarge: b(t.bodyLarge),
+      bodyMedium: b(t.bodyMedium),
+      bodySmall: b(t.bodySmall),
+      labelLarge: b(t.labelLarge),
+      labelMedium: b(t.labelMedium),
+      labelSmall: b(t.labelSmall),
     );
   }
 }

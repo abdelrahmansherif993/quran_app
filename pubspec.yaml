@@ -1,5 +1,5 @@
 name: quran_app
-description: "تطبيق لقراءة القرآن الكريم - يعمل بدون إنترنت وبدون إعلانات."
+description: "مصحف البِرّ: مصحف واضح وسهل لكبار السن، يعمل بدون إنترنت وبدون إعلانات."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -40,6 +40,7 @@ dependencies:
     sdk: flutter
   qcf_quran_lite: ^0.0.6
   scrollable_positioned_list: ^0.3.8
+  wakelock_plus: ^1.8.2
 
 dev_dependencies:
   flutter_test:

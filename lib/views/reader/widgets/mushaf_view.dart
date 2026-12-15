@@ -3,11 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:qcf_quran_lite/qcf_quran_lite.dart';
 
 import '../../../core/theme/app_theme.dart';
-import '../../../core/theme/reader_palette.dart';
 import '../../../data/models/verse_ref.dart';
 import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
-import '../../../viewmodels/settings_view_model.dart';
 import 'library_theme.dart';
 
 /// The printed Madani mushaf, one page per swipe (rendered by qcf_quran_lite).
@@ -40,20 +38,25 @@ class _MushafViewState extends ConsumerState<MushafView> {
     });
 
     final palette = context.palette;
-    final isNight =
-        ref.watch(settingsViewModelProvider.select((s) => s.themeMode)) ==
-        ReaderThemeMode.night;
+    final isDark = palette.isDark;
     final selected = ref.watch(
       readerViewModelProvider.select((s) => s.selectedVerse),
     );
     final repo = ref.watch(quranRepositoryProvider);
 
     return LibraryTheme(
-      isDark: isNight,
+      isDark: isDark,
       textColor: palette.text,
       child: QuranPageView(
         pageController: _controller,
-        isDarkMode: isNight,
+        isDarkMode: isDark,
+        // High contrast: heavier Quran text (white on black).
+        ayahStyle: palette.isHighContrast
+            ? QuranTextStyles.hafsStyle(
+                fontSize: 23.55,
+                color: palette.text,
+              ).copyWith(fontWeight: FontWeight.w700)
+            : null,
         pageBackgroundColor: palette.background,
         highlights: [
           if (selected != null)
