@@ -5,6 +5,10 @@ name: Device tests
 on:
   workflow_dispatch:
 
+# Lets each job push its screenshots to a screenshots-<platform> branch.
+permissions:
+  contents: write
+
 jobs:
   checks:
     name: Analyze & unit tests
@@ -56,6 +60,15 @@ jobs:
         run: |
           mkdir -p screenshots/ios
           xcrun simctl io "$UDID" screenshot screenshots/ios/99_simulator.png || true
+      - name: Push screenshots to the screenshots-ios branch
+        if: always()
+        run: |
+          mkdir -p screenshots && cd screenshots
+          git init -q -b screenshots-ios
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q --allow-empty -m "ios screenshots for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -91,6 +104,15 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+      - name: Push screenshots to the screenshots-android branch
+        if: always()
+        run: |
+          mkdir -p screenshots && cd screenshots
+          git init -q -b screenshots-android
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q --allow-empty -m "android screenshots for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-android
       - name: Build release APK
         if: always()
         run: flutter build apk --release
