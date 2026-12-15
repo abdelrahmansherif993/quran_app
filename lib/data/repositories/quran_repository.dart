@@ -57,8 +57,17 @@ class QuranRepository {
         : onPage.map((s) => s.name).join(' • ');
   }
 
-  String verseText(VerseRef ref) =>
-      qcf.getVerse(ref.surah, ref.verse).replaceAll('\n', ' ').trim();
+  /// Plain verse text (the library's text ends with the verse number,
+  /// which is dropped here so copied verses read cleanly).
+  String verseText(VerseRef ref) => qcf
+      .getVerse(ref.surah, ref.verse)
+      .replaceAll('\n', ' ')
+      .replaceAll(_trailingNumber, '')
+      .trim();
+
+  static final _trailingNumber = RegExp(
+    r'[\s\u06DD]*[\u0660-\u0669\u06F0-\u06F9]+\s*$',
+  );
 
   /// Matches surah names while ignoring diacritics and letter forms.
   bool surahMatches(SurahInfo s, String query) {

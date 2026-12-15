@@ -36,6 +36,9 @@ void main() {
     expect(repo.pageTitle(293), 'الإسراء • الكهف');
     expect(repo.pageTitle(6), 'سورة البقرة');
     expect(repo.verseText(const VerseRef(1, 1)), isNotEmpty);
+    final v = repo.verseText(const VerseRef(2, 33));
+    expect(v, endsWith('تَكۡتُمُونَ'));
+    expect(RegExp(r'[٠-٩۰-۹]').hasMatch(v), isFalse);
   });
 
   test('surah filter ignores diacritics and matches numbers', () async {
