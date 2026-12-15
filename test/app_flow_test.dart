@@ -63,5 +63,8 @@ void main() {
     await tester.tap(find.text('العلامات'));
     await tester.pumpAndSettle();
     expect(find.textContaining('الكهف'), findsWidgets);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('وِردي اليومي'), findsOneWidget);
   });
 }

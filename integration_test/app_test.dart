@@ -92,7 +92,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('الكهف'), findsWidgets);
     await shot(tester, '08_bookmarks');
-    await tester.pageBack();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
     Future<void> setting(String label) async {
