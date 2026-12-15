@@ -36,6 +36,11 @@
 
 نص صفحة المتجر في [`store/google_play_ar.md`](store/google_play_ar.md)، وسياسة الخصوصية في [`PRIVACY.md`](PRIVACY.md).
 
+## الأيقونة
+
+مصحف مفتوح بإطار مزخرف دهبي، وفوقه عدسة مكبّرة بتكبّر كلمة "ٱقْرَأْ"، على خلفية خضرا بباترن إسلامي خفيف.
+المصدر في `assets/icon/app_icon_source.svg`، والمقاسات بتتولد بأمر `dart run flutter_launcher_icons`.
+
 ## Tech
 
 - Flutter, **Riverpod 3** (Notifier / Provider), **MVVM**

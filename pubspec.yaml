@@ -56,6 +56,7 @@ dev_dependencies:
     sdk: flutter
   flutter_driver:
     sdk: flutter
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -99,3 +100,19 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# App icon (source: assets/icon/app_icon_source.svg). Regenerate with:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  image_path: assets/icon/app_icon.png
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  adaptive_icon_background: assets/icon/adaptive_bg.png
+  adaptive_icon_foreground: assets/icon/adaptive_fg.png
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: assets/icon/app_icon.png
+    background_color: "#17573E"
+    theme_color: "#17573E"
