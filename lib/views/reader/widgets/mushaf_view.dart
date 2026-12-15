@@ -66,7 +66,7 @@ class _MushafViewState extends ConsumerState<MushafView> {
         ],
         onPageChanged: (page) =>
             ref.read(readerViewModelProvider.notifier).onPageChanged(page),
-        onLongPress: (s, v) => widget.onVerse(VerseRef(s, v)),
+        onLongPressStart: (s, v, _) => widget.onVerse(VerseRef(s, v)),
         onAyahNumberTap: (s, v) => widget.onVerse(VerseRef(s, v)),
       ),
     );

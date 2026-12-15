@@ -56,8 +56,12 @@ void main() {
     expect(pageNumber(293), findsWidgets);
     await shot(tester, '04_al_kahf');
 
-    // Bookmark the page.
-    await tester.tap(find.byTooltip('حفظ الصفحة'));
+    // Long-press a verse: copy / bookmark actions, then bookmark the page.
+    await tester.longPressAt(tester.getCenter(find.byType(PageView).first));
+    await tester.pumpAndSettle();
+    expect(find.text('نسخ الآية'), findsOneWidget);
+    await shot(tester, '05_verse_actions');
+    await tester.tap(find.text('حفظ علامة على الصفحة'));
     await tester.pumpAndSettle();
     expect(find.byTooltip('إزالة العلامة'), findsOneWidget);
 
@@ -70,12 +74,12 @@ void main() {
       await tester.tap(find.text('تكبير'));
       await tester.pump();
     }
-    await shot(tester, '05_settings_large_text');
+    await shot(tester, '06_settings_large_text');
     await tester.tap(find.text('ليلي'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(20, 120)); // close the sheet
     await tester.pumpAndSettle();
-    await shot(tester, '06_large_text_night');
+    await shot(tester, '07_large_text_night');
 
     // The bookmark shows up in the index.
     await tester.tap(find.byTooltip('الفهرس'));
@@ -83,6 +87,6 @@ void main() {
     await tester.tap(find.text('العلامات'));
     await tester.pumpAndSettle();
     expect(find.textContaining('الكهف'), findsWidgets);
-    await shot(tester, '07_bookmarks');
+    await shot(tester, '08_bookmarks');
   });
 }
