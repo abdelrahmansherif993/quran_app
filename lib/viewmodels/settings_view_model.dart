@@ -15,11 +15,14 @@ class SettingsViewModel extends Notifier<ReaderSettings> {
     ),
   );
 
-  void increaseFont() => setFontSize(state.fontSize + 1);
-  void decreaseFont() => setFontSize(state.fontSize - 1);
+  void increaseFont() => setFontSize(state.fontSize + 2);
+  void decreaseFont() => setFontSize(state.fontSize - 2);
 
   void setTheme(ReaderThemeMode mode) =>
       _update(state.copyWith(themeMode: mode));
+
+  void setReadingMode(ReadingMode mode) =>
+      _update(state.copyWith(readingMode: mode));
 
   void _update(ReaderSettings next) {
     state = next;

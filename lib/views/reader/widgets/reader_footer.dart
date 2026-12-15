@@ -3,47 +3,38 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic_utils.dart';
 
-/// Bottom strip: surah name and juz.
+/// Bottom strip: surah name(s) on the page and the juz.
 class ReaderFooter extends StatelessWidget {
   const ReaderFooter({
     super.key,
     required this.title,
     required this.juz,
-    required this.onSurahTap,
-    required this.onJuzTap,
+    required this.onTitleTap,
   });
 
   final String title;
   final int juz;
-  final VoidCallback onSurahTap;
-  final VoidCallback onJuzTap;
+  final VoidCallback onTitleTap;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: _Chip(label: title, onTap: onSurahTap),
-            ),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+    child: Row(
+      children: [
+        Expanded(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: _Chip(label: title, onTap: onTitleTap),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: _Chip(
-                label: 'الجزء ${ArabicUtils.toArabicDigits(juz)}',
-                onTap: onJuzTap,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+        const SizedBox(width: 12),
+        _Chip(
+          label: 'الجزء ${ArabicUtils.toArabicDigits(juz)}',
+          onTap: onTitleTap,
+        ),
+      ],
+    ),
+  );
 }
 
 class _Chip extends StatelessWidget {

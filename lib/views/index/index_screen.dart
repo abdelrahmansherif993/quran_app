@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/arabic_utils.dart';
-import '../../data/models/quran_data.dart';
-import '../../data/models/surah.dart';
+import '../../data/repositories/quran_repository.dart';
 import '../../providers/core_providers.dart';
 import '../../viewmodels/bookmarks_view_model.dart';
 import '../../viewmodels/index_view_model.dart';
@@ -17,7 +16,7 @@ class IndexScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final quran = ref.watch(quranDataProvider).value;
+    final quran = ref.watch(quranRepositoryProvider);
     return DefaultTabController(
       length: 3,
       child: Scaffold(
@@ -33,15 +32,13 @@ class IndexScreen extends ConsumerWidget {
             ],
           ),
         ),
-        body: quran == null
-            ? const Center(child: CircularProgressIndicator())
-            : TabBarView(
-                children: [
-                  const _SurahsTab(),
-                  _JuzTab(quran: quran),
-                  _BookmarksTab(quran: quran),
-                ],
-              ),
+        body: TabBarView(
+          children: [
+            const _SurahsTab(),
+            _JuzTab(quran: quran),
+            _BookmarksTab(quran: quran),
+          ],
+        ),
       ),
     );
   }
@@ -90,9 +87,8 @@ class _IndexTile extends StatelessWidget {
       title: Text(
         title,
         style: TextStyle(
-          fontFamily: AppConstants.quranFont,
-          fontSize: 26,
-          height: 1.6,
+          fontSize: 22,
+          fontWeight: FontWeight.w700,
           color: palette.text,
         ),
       ),
@@ -110,7 +106,7 @@ class _SurahsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final surahs = ref.watch(filteredSurahsProvider).value ?? const <Surah>[];
+    final surahs = ref.watch(filteredSurahsProvider);
     return Column(
       children: [
         Padding(
@@ -135,8 +131,8 @@ class _SurahsTab extends ConsumerWidget {
                 badge: s.number,
                 title: s.fullName,
                 subtitle:
-                    '${s.revelationType.label} • '
-                    '${ArabicUtils.toArabicDigits(s.ayahCount)} آية',
+                    '${s.revelationLabel} • '
+                    '${ArabicUtils.toArabicDigits(s.verseCount)} آية',
                 trailing: Text(
                   'ص ${ArabicUtils.toArabicDigits(s.startPage)}',
                   style: const TextStyle(fontSize: 16),
@@ -153,7 +149,7 @@ class _SurahsTab extends ConsumerWidget {
 
 class _JuzTab extends ConsumerWidget {
   const _JuzTab({required this.quran});
-  final QuranData quran;
+  final QuranRepository quran;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => ListView.separated(
@@ -165,7 +161,7 @@ class _JuzTab extends ConsumerWidget {
         badge: i + 1,
         title: 'الجزء ${ArabicUtils.toArabicDigits(i + 1)}',
         subtitle:
-            'يبدأ من ${quran.surahOfPage(page).fullName} • '
+            'يبدأ من ${quran.firstSurahName(page)} • '
             'صفحة ${ArabicUtils.toArabicDigits(page)}',
         onTap: () => _openPage(context, ref, page),
       );
@@ -175,7 +171,7 @@ class _JuzTab extends ConsumerWidget {
 
 class _BookmarksTab extends ConsumerWidget {
   const _BookmarksTab({required this.quran});
-  final QuranData quran;
+  final QuranRepository quran;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

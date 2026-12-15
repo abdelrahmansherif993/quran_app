@@ -64,16 +64,18 @@ void main() {
     // Make the text bigger and switch to the night theme.
     await tester.tap(find.byTooltip('الإعدادات'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('خط كبير'));
+    await tester.pumpAndSettle();
     for (var i = 0; i < 6; i++) {
       await tester.tap(find.text('تكبير'));
       await tester.pump();
     }
-    await shot(tester, '05_settings_bigger_font');
+    await shot(tester, '05_settings_large_text');
     await tester.tap(find.text('ليلي'));
     await tester.pumpAndSettle();
     await tester.tapAt(const Offset(20, 120)); // close the sheet
     await tester.pumpAndSettle();
-    await shot(tester, '06_night_big_font');
+    await shot(tester, '06_large_text_night');
 
     // The bookmark shows up in the index.
     await tester.tap(find.byTooltip('الفهرس'));

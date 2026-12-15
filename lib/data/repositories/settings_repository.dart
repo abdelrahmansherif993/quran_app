@@ -16,11 +16,16 @@ class SettingsRepository {
       (m) => m.name == _prefs.theme,
       orElse: () => ReaderThemeMode.cream,
     ),
+    readingMode: ReadingMode.values.firstWhere(
+      (m) => m.name == _prefs.mode,
+      orElse: () => ReadingMode.mushaf,
+    ),
   );
 
   Future<void> save(ReaderSettings settings) async {
     await _prefs.setFontSize(settings.fontSize);
     await _prefs.setTheme(settings.themeMode.name);
+    await _prefs.setMode(settings.readingMode.name);
   }
 
   int get lastReadPage =>

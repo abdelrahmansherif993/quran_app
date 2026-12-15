@@ -1,10 +1,7 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/datasources/preferences_datasource.dart';
-import '../data/datasources/quran_asset_datasource.dart';
-import '../data/models/quran_data.dart';
 import '../data/repositories/bookmarks_repository.dart';
 import '../data/repositories/quran_repository.dart';
 import '../data/repositories/settings_repository.dart';
@@ -19,7 +16,7 @@ final preferencesDataSourceProvider = Provider<PreferencesDataSource>(
 );
 
 final quranRepositoryProvider = Provider<QuranRepository>(
-  (ref) => QuranRepository(QuranAssetDataSource(rootBundle)),
+  (ref) => QuranRepository(),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(
@@ -28,9 +25,4 @@ final settingsRepositoryProvider = Provider<SettingsRepository>(
 
 final bookmarksRepositoryProvider = Provider<BookmarksRepository>(
   (ref) => BookmarksRepository(ref.watch(preferencesDataSourceProvider)),
-);
-
-/// The whole Quran, loaded once from the bundled asset.
-final quranDataProvider = FutureProvider<QuranData>(
-  (ref) => ref.watch(quranRepositoryProvider).getQuran(),
 );

@@ -7,6 +7,7 @@ class PreferencesDataSource {
 
   static const _fontSize = 'reader.fontSize';
   static const _theme = 'reader.theme';
+  static const _mode = 'reader.mode';
   static const _lastPage = 'reader.lastPage';
   static const _bookmarks = 'reader.bookmarks';
 
@@ -15,6 +16,9 @@ class PreferencesDataSource {
 
   String? get theme => _prefs.getString(_theme);
   Future<void> setTheme(String value) => _prefs.setString(_theme, value);
+
+  String? get mode => _prefs.getString(_mode);
+  Future<void> setMode(String value) => _prefs.setString(_mode, value);
 
   int? get lastPage => _prefs.getInt(_lastPage);
   Future<void> setLastPage(int value) => _prefs.setInt(_lastPage, value);

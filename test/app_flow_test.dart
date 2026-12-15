@@ -42,6 +42,8 @@ void main() {
     expect(find.byTooltip('إزالة العلامة'), findsOneWidget);
     await tester.tap(find.byTooltip('الإعدادات'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('خط كبير'));
+    await tester.pumpAndSettle();
     for (var i = 0; i < 6; i++) {
       await tester.tap(find.text('تكبير'));
       await tester.pump();
