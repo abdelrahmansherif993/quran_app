@@ -24,9 +24,15 @@ jobs:
       - run: flutter test
 
   ios:
-    name: iOS Simulator
-    runs-on: macos-latest
-    timeout-minutes: 45
+    # arm64 macOS runners are often short on capacity, so the Intel image
+    # runs too: whichever gets a machine gives a result.
+    name: iOS Simulator (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -60,19 +66,19 @@ jobs:
         run: |
           mkdir -p screenshots/ios
           xcrun simctl io "$UDID" screenshot screenshots/ios/99_simulator.png || true
-      - name: Push screenshots to the screenshots-ios branch
+      - name: Push screenshots to the screenshots-ios-${{ matrix.runner }} branch
         if: always()
         run: |
           mkdir -p screenshots && cd screenshots
-          git init -q -b screenshots-ios
+          git init -q -b screenshots-ios-${{ matrix.runner }}
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
             commit -q --allow-empty -m "ios screenshots for ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios-${{ matrix.runner }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots
+          name: ios-screenshots-${{ matrix.runner }}
           path: screenshots/
 
   android:
