@@ -10,12 +10,13 @@ import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
 import '../../../viewmodels/settings_view_model.dart';
 import 'library_theme.dart';
+import 'word_finder.dart';
 
 /// One surah as a scrolling list with an adjustable text size
 /// (rendered by qcf_quran_lite's QuranSurahListView).
 class LargeTextView extends ConsumerStatefulWidget {
-  const LargeTextView({super.key, required this.onVerse});
-  final ValueChanged<VerseRef> onVerse;
+  const LargeTextView({super.key, required this.onPress});
+  final QuranPress onPress;
 
   @override
   ConsumerState<LargeTextView> createState() => _LargeTextViewState();
@@ -75,7 +76,9 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
     final palette = context.palette;
     final settings = ref.watch(settingsViewModelProvider);
     final selected = ref.watch(
-      readerViewModelProvider.select((s) => s.selectedVerse),
+      readerViewModelProvider.select(
+        (s) => s.selectedWord?.verse ?? s.selectedVerse,
+      ),
     );
     final surah = _start.surah;
 
@@ -109,8 +112,18 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
                     color: palette.accent,
                   ),
               ],
-              onLongPress: (s, v, _) => widget.onVerse(VerseRef(s, v)),
-              onAyahNumberTap: (s, v) => widget.onVerse(VerseRef(s, v)),
+              onLongPress: (s, v, details) {
+                final verse = VerseRef(s, v);
+                widget.onPress(
+                  verse,
+                  wordIndexAt(
+                    context,
+                    details.globalPosition,
+                    ref.read(quranRepositoryProvider).glyphWords(verse),
+                  ),
+                );
+              },
+              onAyahNumberTap: (s, v) => widget.onPress(VerseRef(s, v), null),
             ),
           ),
         ),

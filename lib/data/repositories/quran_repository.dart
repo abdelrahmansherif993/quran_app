@@ -69,6 +69,32 @@ class QuranRepository {
     r'[\s\u06DD]*[\u0660-\u0669\u06F0-\u06F9]+\s*$',
   );
 
+  late final List<int> _firstVerseOfSurah = [
+    for (
+      var s = 0, sum = 0;
+      s < surahs.length;
+      sum += surahs[s].verseCount, s++
+    )
+      sum,
+  ];
+
+  /// The words of a verse as the mushaf draws them (one font glyph string
+  /// per word, without the ayah-number ornament).
+  List<String> glyphWords(VerseRef ref) {
+    final verse =
+        qcf.activeQuran[_firstVerseOfSurah[ref.surah - 1] + ref.verse - 1]
+            as Map;
+    assert(verse['sora'] == ref.surah && verse['aya_no'] == ref.verse);
+    final words = verse['aya_text_othmanic']
+        .toString()
+        .replaceAll('\n', ' ')
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((w) => w.isNotEmpty)
+        .toList();
+    return words..removeLast(); // the ayah-number ornament
+  }
+
   /// Matches surah names while ignoring diacritics and letter forms.
   bool surahMatches(SurahInfo s, String query) {
     final q = query.trim();

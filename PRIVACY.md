@@ -8,6 +8,7 @@
 - لا يرسل أي بيانات إلى أي خادم، ولا يتصل بالإنترنت أصلًا. نسخة أندرويد لا تطلب صلاحية الإنترنت.
 - لا يحتوي على إعلانات، ولا أدوات تحليل أو تتبع.
 - الإعدادات، وآخر صفحة، والعلامات، والورد اليومي تُحفظ على جهازك فقط، وتُحذف بحذف التطبيق.
+- معاني الكلمات وأصوات نطقها موجودة داخل التطبيق نفسه، ولا يُحمَّل منها شيء من الإنترنت.
 
 ---
 
@@ -21,3 +22,4 @@ Last updated: December 2026
 - It sends nothing to any server and does not use the internet at all. The Android app does not request the INTERNET permission.
 - No ads, no analytics, no tracking.
 - Settings, last page read, bookmarks and the daily wird are stored only on your device and are removed when you uninstall the app.
+- Word meanings and word recordings ship inside the app; nothing is downloaded.

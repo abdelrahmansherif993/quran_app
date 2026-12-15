@@ -7,12 +7,19 @@ import '../providers/core_providers.dart';
 
 @immutable
 class ReaderState {
-  const ReaderState({required this.currentPage, this.selectedVerse});
+  const ReaderState({
+    required this.currentPage,
+    this.selectedVerse,
+    this.selectedWord,
+  });
 
   final int currentPage;
 
   /// The verse the user pressed, highlighted on the page.
   final VerseRef? selectedVerse;
+
+  /// The word the user pressed, highlighted on the page.
+  final WordRef? selectedWord;
 }
 
 class ReaderViewModel extends Notifier<ReaderState> {
@@ -24,7 +31,11 @@ class ReaderViewModel extends Notifier<ReaderState> {
   /// Called when the visible page changes (swipe or scroll).
   void onPageChanged(int page) {
     if (page == state.currentPage) return;
-    state = ReaderState(currentPage: page, selectedVerse: state.selectedVerse);
+    state = ReaderState(
+      currentPage: page,
+      selectedVerse: state.selectedVerse,
+      selectedWord: state.selectedWord,
+    );
     ref.read(settingsRepositoryProvider).saveLastReadPage(page);
   }
 
@@ -44,6 +55,9 @@ class ReaderViewModel extends Notifier<ReaderState> {
 
   void selectVerse(VerseRef? verse) =>
       state = ReaderState(currentPage: state.currentPage, selectedVerse: verse);
+
+  void selectWord(WordRef? word) =>
+      state = ReaderState(currentPage: state.currentPage, selectedWord: word);
 }
 
 final readerViewModelProvider = NotifierProvider<ReaderViewModel, ReaderState>(

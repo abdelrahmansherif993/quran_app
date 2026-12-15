@@ -27,12 +27,17 @@
 - زرار "ابدأ القراءة"، وشريط صغير وانت بتقرأ يقولك وصلت فين في ورد اليوم، و"تم" في آخر صفحة.
 - يحسب التقدم وعدد الختمات، وفيه "تراجع" لو دوست غلط.
 
+**دوسة مطوّلة على أي كلمة:**
+- تطلع الكلمة كبيرة، وتحتها زرارين كبار: **المعنى** و**النطق**.
+- **المعنى**: معنى الكلمة بكلام بسيط، ولو حبيت "معنى الآية كلها". من مركز تفسير للدراسات القرآنية.
+- **النطق**: تسمع الكلمة بصوت قارئ. الأصوات كلها جوه التطبيق، فبتشتغل من غير إنترنت.
+
 **باقي المزايا:**
 - صفحات المصحف زي المطبوعة بالظبط، بخط مجمع الملك فهد، عن طريق مكتبة [qcf_quran_lite](https://pub.dev/packages/qcf_quran_lite).
 - يفتح على آخر صفحة قريتها.
 - أربع ألوان للصفحة: كريمي، أبيض، ليلي، تباين عالي.
 - فهرس للسور والأجزاء، وعلامات لحفظ الصفحات.
-- اضغط مطوّل على أي آية تنسخها أو تحفظ علامة على صفحتها.
+- اضغط مطوّل على رقم الآية (أو من شاشة الكلمة) تنسخ الآية أو تحفظ علامة على صفحتها.
 
 نص صفحة المتجر في [`store/google_play_ar.md`](store/google_play_ar.md)، وسياسة الخصوصية في [`PRIVACY.md`](PRIVACY.md).
 
@@ -78,3 +83,14 @@ and permissions to `apk_report.txt`, and fails if the release app asks for the I
 ## Credits
 
 - Quran text, fonts and page layout: [qcf_quran_lite](https://pub.dev/packages/qcf_quran_lite) (MIT), using the King Fahd Complex QCF fonts.
+- Word meanings (معاني الكلمات) and verse meanings (المختصر في تفسير القرآن الكريم):
+  **Tafsir Center for Quranic Studies — مركز تفسير للدراسات القرآنية** (https://tafsir.net),
+  from its Quran database, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+  (see [tafsircenter/tafsir-mcp](https://github.com/tafsircenter/tafsir-mcp), `LICENSE-DATA`).
+  Changes: text kept word for word; only the character encoding was normalised (Unicode NFKC),
+  and where the mushaf prints two words as one (12:11, 41:47, 41:51) their two meanings are shown together.
+- Word pronunciation: **"QuranHive Word-by-Word Audio Dataset — © QuranHive, licensed under CC BY 4.0"**,
+  https://quranhive.com. To report a problem with a recording: qh@quranhive.com.
+  Changes: re-encoded to 12 kbps mono Opus, one recording kept per distinct written word,
+  and the dataset's `fixes/` recordings used where available.
+- How the word data is built: [`tool/word_data/`](tool/word_data/) (`build_word_data.py`).

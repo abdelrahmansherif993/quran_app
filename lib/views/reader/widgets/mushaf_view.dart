@@ -7,11 +7,12 @@ import '../../../data/models/verse_ref.dart';
 import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
 import 'library_theme.dart';
+import 'word_finder.dart';
 
 /// The printed Madani mushaf, one page per swipe (rendered by qcf_quran_lite).
 class MushafView extends ConsumerStatefulWidget {
-  const MushafView({super.key, required this.onVerse});
-  final ValueChanged<VerseRef> onVerse;
+  const MushafView({super.key, required this.onPress});
+  final QuranPress onPress;
 
   @override
   ConsumerState<MushafView> createState() => _MushafViewState();
@@ -42,6 +43,9 @@ class _MushafViewState extends ConsumerState<MushafView> {
     final selected = ref.watch(
       readerViewModelProvider.select((s) => s.selectedVerse),
     );
+    final selectedWord = ref.watch(
+      readerViewModelProvider.select((s) => s.selectedWord),
+    );
     final repo = ref.watch(quranRepositoryProvider);
 
     return LibraryTheme(
@@ -67,10 +71,30 @@ class _MushafViewState extends ConsumerState<MushafView> {
               color: palette.accent,
             ),
         ],
+        wordHighlights: [
+          if (selectedWord != null)
+            WordHighlight(
+              surah: selectedWord.verse.surah,
+              verseNumber: selectedWord.verse.verse,
+              wordIndex: selectedWord.index,
+              backgroundColor: palette.highlight,
+              textColor: palette.accent,
+            ),
+        ],
         onPageChanged: (page) =>
             ref.read(readerViewModelProvider.notifier).onPageChanged(page),
-        onLongPressStart: (s, v, _) => widget.onVerse(VerseRef(s, v)),
-        onAyahNumberTap: (s, v) => widget.onVerse(VerseRef(s, v)),
+        onLongPressStart: (s, v, details) {
+          final verse = VerseRef(s, v);
+          widget.onPress(
+            verse,
+            wordIndexAt(
+              context,
+              details.globalPosition,
+              repo.glyphWords(verse),
+            ),
+          );
+        },
+        onAyahNumberTap: (s, v) => widget.onPress(VerseRef(s, v), null),
       ),
     );
   }

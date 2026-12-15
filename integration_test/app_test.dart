@@ -1,11 +1,17 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quran_app/app.dart';
+import 'package:quran_app/core/services/word_audio_player.dart';
 import 'package:quran_app/core/utils/arabic_utils.dart';
 import 'package:quran_app/main.dart' as app;
+import 'package:quran_app/providers/core_providers.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../test/support/word_spans.dart';
 
 /// Runs the real app on a simulator / emulator and walks through the main
 /// flows, saving a screenshot after each step.
@@ -56,8 +62,11 @@ void main() {
     expect(pageNumber(293), findsWidgets);
     await shot(tester, '04_al_kahf');
 
-    // Long-press a verse: copy / bookmark actions, then bookmark the page.
+    // Long-press a word, then open the verse actions and bookmark the page.
     await tester.longPressAt(tester.getCenter(find.byType(PageView).first));
+    await tester.pumpAndSettle();
+    expect(find.text('المعنى'), findsOneWidget); // the word screen
+    await tester.tap(find.text('نسخ الآية أو حفظ علامة'));
     await tester.pumpAndSettle();
     expect(find.text('نسخ الآية'), findsOneWidget);
     await shot(tester, '05_verse_actions');
@@ -124,5 +133,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ورد اليوم: صفحة ١ من ٢١'), findsOneWidget);
     await shot(tester, '13_wird_reading');
+
+    // Long press on a word: its meaning, and how it is said.
+    await tester.tap(find.byTooltip('الإعدادات'));
+    await tester.pumpAndSettle();
+    await setting('كريمي');
+    await setting('كبير');
+    await setting('تم');
+    Future<void> wait(bool Function() done) async {
+      for (var i = 0; i < 100 && !done(); i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    final words = drawnWords(tester);
+    expect(words.length, greaterThan(20));
+    await tester.longPressAt(words[9].center);
+    await tester.pumpAndSettle();
+    expect(find.text('المعنى'), findsOneWidget);
+    await shot(tester, '14_word_sheet');
+
+    await tester.tap(find.text('المعنى'));
+    await wait(
+      () => find.byKey(const Key('word-meaning')).evaluate().isNotEmpty,
+    );
+    expect(find.byKey(const Key('word-meaning')), findsOneWidget);
+    await tester.tap(find.text('معنى الآية كلها'));
+    await wait(
+      () => find.byKey(const Key('verse-meaning')).evaluate().isNotEmpty,
+    );
+    await shot(tester, '15_word_meaning');
+
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(QuranApp)),
+    );
+    final player =
+        container.read(wordAudioPlayerProvider) as DeviceWordAudioPlayer;
+    await tester.tap(find.text('النطق'));
+    await wait(() => player.finishedPlays > 0);
+    await shot(tester, '16_word_pronounced');
+    expect(find.text('تعذّر تشغيل الصوت.'), findsNothing);
+    expect(player.finishedPlays, 1, reason: 'the clip played to its end');
+    expect(player.lastDuration, isNotNull);
+    // ignore: avoid_print
+    print('word clip played, decoder length: ${player.lastDuration}');
   });
 }

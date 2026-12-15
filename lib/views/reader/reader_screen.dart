@@ -16,6 +16,7 @@ import 'widgets/reader_top_bar.dart';
 import 'widgets/settings_sheet.dart';
 import 'widgets/verse_actions_sheet.dart';
 import 'widgets/wird_bar.dart';
+import 'widgets/word_sheet.dart';
 
 /// Home screen: the Quran, opened at the last page read.
 class ReaderScreen extends ConsumerWidget {
@@ -48,6 +49,27 @@ class ReaderScreen extends ConsumerWidget {
       vm.selectVerse(null);
     }
 
+    // A long press on a word offers its meaning and how it is said.
+    Future<void> onPress(VerseRef verse, int? word) async {
+      if (word == null) return onVerse(verse);
+      final vm = ref.read(readerViewModelProvider.notifier)
+        ..selectWord(WordRef(verse, word));
+      var openVerse = false;
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        builder: (sheet) => WordSheet(
+          word: WordRef(verse, word),
+          onVerseActions: () {
+            openVerse = true;
+            Navigator.pop(sheet);
+          },
+        ),
+      );
+      vm.selectWord(null);
+      if (openVerse && context.mounted) await onVerse(verse);
+    }
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -64,8 +86,8 @@ class ReaderScreen extends ConsumerWidget {
             ),
             Expanded(
               child: mode == ReadingMode.mushaf
-                  ? MushafView(onVerse: onVerse)
-                  : LargeTextView(onVerse: onVerse),
+                  ? MushafView(onPress: onPress)
+                  : LargeTextView(onPress: onPress),
             ),
             WirdBar(page: page, onOpen: openWird),
             Divider(height: 1, color: context.palette.chromeBorder),

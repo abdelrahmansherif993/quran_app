@@ -28,6 +28,18 @@ Future<ProviderContainer> _pumpApp(
   return container;
 }
 
+/// A long press on a word opens the word screen; its last button leads to
+/// the verse actions (copy / bookmark).
+Future<void> _openVerseActions(WidgetTester tester, Offset at) async {
+  await tester.longPressAt(at);
+  await tester.pumpAndSettle();
+  final more = find.text('نسخ الآية أو حفظ علامة');
+  if (more.evaluate().isNotEmpty) {
+    await tester.tap(more);
+    await tester.pumpAndSettle();
+  }
+}
+
 Finder _page(int p) => find.text(ArabicUtils.toArabicDigits(p));
 
 void main() {
@@ -56,8 +68,10 @@ void main() {
     );
     expect(list.surahNumber, 2);
 
-    await tester.longPressAt(tester.getCenter(find.byType(QuranSurahListView)));
-    await tester.pumpAndSettle();
+    await _openVerseActions(
+      tester,
+      tester.getCenter(find.byType(QuranSurahListView)),
+    );
     expect(find.text('نسخ الآية'), findsOneWidget);
     await tester.tapAt(const Offset(20, 120)); // close the sheet
     await tester.pumpAndSettle();
@@ -112,8 +126,7 @@ void main() {
   ) async {
     await _pumpApp(tester, {'reader.lastPage': 6});
     final view = find.byType(QuranPageView);
-    await tester.longPressAt(tester.getCenter(view));
-    await tester.pumpAndSettle();
+    await _openVerseActions(tester, tester.getCenter(view));
     expect(find.text('نسخ الآية'), findsOneWidget);
     expect(find.textContaining('سورة البقرة - الآية'), findsOneWidget);
 

@@ -14,3 +14,21 @@ class VerseRef {
   @override
   int get hashCode => Object.hash(surah, verse);
 }
+
+/// Points at one word of a verse, as printed in the mushaf.
+@immutable
+class WordRef {
+  const WordRef(this.verse, this.index);
+  final VerseRef verse;
+
+  /// Zero-based position of the word in its verse (the ayah-number ornament
+  /// is not a word), matching the words of `qcf_quran_lite`.
+  final int index;
+
+  @override
+  bool operator ==(Object other) =>
+      other is WordRef && other.verse == verse && other.index == index;
+
+  @override
+  int get hashCode => Object.hash(verse, index);
+}
