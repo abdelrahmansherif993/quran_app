@@ -87,7 +87,6 @@ class _ReaderState extends ConsumerState<_Reader> {
     final page = ref.watch(
       readerViewModelProvider.select((s) => s.currentPage),
     );
-    final surah = widget.quran.surahOfPage(page);
 
     return Column(
       children: [
@@ -111,7 +110,7 @@ class _ReaderState extends ConsumerState<_Reader> {
         ),
         Divider(height: 1, color: context.palette.chromeBorder),
         ReaderFooter(
-          surahName: surah.name,
+          title: widget.quran.pageTitle(page),
           juz: widget.quran.juzOfPage(page),
           onSurahTap: _openIndex,
           onJuzTap: _openIndex,

@@ -199,7 +199,7 @@ class _BookmarksTab extends ConsumerWidget {
         final page = pages[i];
         return _IndexTile(
           badge: page,
-          title: quran.surahOfPage(page).fullName,
+          title: quran.pageTitle(page),
           subtitle:
               'صفحة ${ArabicUtils.toArabicDigits(page)} • '
               'الجزء ${ArabicUtils.toArabicDigits(quran.juzOfPage(page))}',

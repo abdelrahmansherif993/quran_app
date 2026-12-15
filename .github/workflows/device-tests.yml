@@ -1,0 +1,103 @@
+name: Device tests
+
+# Runs the app on a real iOS Simulator and Android Emulator and saves
+# screenshots of each step as a downloadable artifact.
+on:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    name: Analyze & unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+
+  ios:
+    name: iOS Simulator
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Boot an iPhone simulator
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devs = json.load(sys.stdin)['devices']
+          for runtime, items in sorted(devs.items(), reverse=True):
+              if 'iOS' not in runtime: continue
+              for d in items:
+                  if d['name'].startswith('iPhone') and 'Pro Max' not in d['name']:
+                      print(d['udid']); raise SystemExit
+          ")
+          echo "Using simulator $UDID"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+      - name: Run the app on the simulator
+        run: >
+          flutter drive
+          --driver=test_driver/integration_test.dart
+          --target=integration_test/app_test.dart
+          -d "$UDID"
+      - name: Full simulator screenshot
+        if: always()
+        run: |
+          mkdir -p screenshots/ios
+          xcrun simctl io "$UDID" screenshot screenshots/ios/99_simulator.png || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-screenshots
+          path: screenshots/
+
+  android:
+    name: Android Emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Run the app on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: true
+          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+      - name: Build release APK
+        if: always()
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-screenshots-and-apk
+          path: |
+            screenshots/
+            build/app/outputs/flutter-apk/app-release.apk

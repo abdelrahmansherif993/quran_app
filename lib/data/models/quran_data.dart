@@ -26,6 +26,22 @@ class QuranData {
   Surah surahOfPage(int page) => surah(ayahsOfPage(page).first.surahNumber);
   int juzOfPage(int page) => ayahsOfPage(page).first.juz;
 
+  /// Every surah that has verses on a page, in order (e.g. page 293 holds
+  /// the end of Al-Isra and the start of Al-Kahf).
+  List<Surah> surahsOfPage(int page) =>
+      {for (final ayah in ayahsOfPage(page)) ayah.surahNumber}
+          .map(surah)
+          .toList();
+
+  /// Label for a page: "سورة الكهف", or "الإسراء • الكهف" when several
+  /// surahs share the page.
+  String pageTitle(int page) {
+    final surahs = surahsOfPage(page);
+    return surahs.length == 1
+        ? surahs.first.fullName
+        : surahs.map((s) => s.name).join(' • ');
+  }
+
   static List<List<Ayah>> _buildPages(List<Surah> surahs) {
     final pages = List.generate(AppConstants.totalPages, (_) => <Ayah>[]);
     for (final surah in surahs) {

@@ -7,13 +7,13 @@ import '../../../core/utils/arabic_utils.dart';
 class ReaderFooter extends StatelessWidget {
   const ReaderFooter({
     super.key,
-    required this.surahName,
+    required this.title,
     required this.juz,
     required this.onSurahTap,
     required this.onJuzTap,
   });
 
-  final String surahName;
+  final String title;
   final int juz;
   final VoidCallback onSurahTap;
   final VoidCallback onJuzTap;
@@ -27,7 +27,7 @@ class ReaderFooter extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: AlignmentDirectional.centerStart,
-              child: _Chip(label: 'سورة $surahName', onTap: onSurahTap),
+              child: _Chip(label: title, onTap: onSurahTap),
             ),
           ),
           const SizedBox(width: 12),
