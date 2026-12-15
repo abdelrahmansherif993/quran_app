@@ -1,11 +1,11 @@
 {
-    "name": "quran_app",
-    "short_name": "quran_app",
+    "name": "مصحف البِرّ",
+    "short_name": "مصحف البِرّ",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "مصحف واضح وسهل لكبار السن، بدون إنترنت وبدون إعلانات.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

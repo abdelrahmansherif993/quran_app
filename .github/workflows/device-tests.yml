@@ -110,6 +110,28 @@ jobs:
           profile: pixel_6
           disable-animations: true
           script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+      - name: Build release APK and report its size and permissions
+        if: always()
+        run: |
+          flutter build apk --release
+          flutter build apk --release --split-per-abi
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
+          mkdir -p screenshots
+          {
+            echo "== Sizes (MB) =="
+            for f in build/app/outputs/flutter-apk/*-release.apk; do
+              printf '%s  %s\n' "$(du -m "$f" | cut -f1)" "$(basename "$f")"
+            done
+            echo
+            for f in build/app/outputs/flutter-apk/*-release.apk; do
+              echo "== Permissions in $(basename "$f") =="
+              "$AAPT" dump permissions "$f"
+            done
+          } | tee screenshots/apk_report.txt
+          if grep -q "android.permission.INTERNET" screenshots/apk_report.txt; then
+            echo "::error::The release APK asks for the INTERNET permission"
+            exit 1
+          fi
       - name: Push screenshots to the screenshots-android branch
         if: always()
         run: |
@@ -119,13 +141,10 @@ jobs:
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
             commit -q --allow-empty -m "android screenshots for ${{ github.sha }}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-android
-      - name: Build release APK
-        if: always()
-        run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-screenshots-and-apk
           path: |
             screenshots/
-            build/app/outputs/flutter-apk/app-release.apk
+            build/app/outputs/flutter-apk/*-release.apk
