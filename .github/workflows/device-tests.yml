@@ -109,7 +109,9 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          script: flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+          script: |
+            flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
+            bash tool/widget_data/android_widget_check.sh
       - name: Build release APK and report its size and permissions
         if: always()
         run: |

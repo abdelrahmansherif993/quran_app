@@ -38,4 +38,7 @@ class SettingsRepository {
   int get lastReadPage =>
       (_prefs.lastPage ?? 1).clamp(1, AppConstants.totalPages);
   Future<void> saveLastReadPage(int page) => _prefs.setLastPage(page);
+
+  int get widgetSeenMove => _prefs.widgetSeenMove;
+  Future<void> saveWidgetSeenMove(int value) => _prefs.setWidgetSeenMove(value);
 }

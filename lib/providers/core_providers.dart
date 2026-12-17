@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/services/home_screen_widget.dart';
 import '../core/services/screen_awake.dart';
 import '../core/services/word_audio_player.dart';
 import '../data/datasources/preferences_datasource.dart';
@@ -50,3 +51,7 @@ final wordAudioPlayerProvider = Provider<WordAudioPlayer>((ref) {
   ref.onDispose(player.stop);
   return player;
 });
+
+final homeScreenWidgetProvider = Provider<HomeScreenWidget>(
+  (ref) => const HomeScreenWidget(),
+);

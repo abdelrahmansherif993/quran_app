@@ -28,6 +28,26 @@ class ReaderViewModel extends Notifier<ReaderState> {
     currentPage: ref.read(settingsRepositoryProvider).lastReadPage,
   );
 
+  void _save(int page) {
+    ref.read(settingsRepositoryProvider).saveLastReadPage(page);
+    ref.read(homeScreenWidgetProvider).showPage(page);
+  }
+
+  /// Follows pages turned on the home screen widget (at launch and each time
+  /// the app comes back), otherwise keeps the widget on the app's page.
+  Future<void> syncWithHomeWidget() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final moved = await ref.read(homeScreenWidgetProvider).pageMovedOnWidget();
+    if (!ref.mounted) return;
+    if (moved != null && moved.movedAt > settings.widgetSeenMove) {
+      await settings.saveWidgetSeenMove(moved.movedAt);
+      if (!ref.mounted) return;
+      goToPage(moved.page);
+    } else {
+      ref.read(homeScreenWidgetProvider).showPage(state.currentPage);
+    }
+  }
+
   /// Called when the visible page changes (swipe or scroll).
   void onPageChanged(int page) {
     if (page == state.currentPage) return;
@@ -36,14 +56,14 @@ class ReaderViewModel extends Notifier<ReaderState> {
       selectedVerse: state.selectedVerse,
       selectedWord: state.selectedWord,
     );
-    ref.read(settingsRepositoryProvider).saveLastReadPage(page);
+    _save(page);
   }
 
   /// Requests a jump to [page] (from the index or bookmarks).
   void goToPage(int page) {
     final target = page.clamp(1, AppConstants.totalPages);
     state = ReaderState(currentPage: target);
-    ref.read(settingsRepositoryProvider).saveLastReadPage(target);
+    _save(target);
   }
 
   /// Opens the next / previous surah (used in large-text mode).
