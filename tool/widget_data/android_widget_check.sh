@@ -8,9 +8,22 @@ PKG=com.quran.reader.quran_app
 OUT=screenshots/widget
 mkdir -p "$OUT"
 
+# The slow emulator's launcher sometimes shows "isn't responding" on top.
+dismiss_anr() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null
+  if adb shell cat /sdcard/ui.xml | grep -q "responding"; then
+    adb shell cat /sdcard/ui.xml | python3 -c "
+import re, sys
+m = re.search(r'text=\"Wait\"[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"', sys.stdin.read())
+if m:
+    x1, y1, x2, y2 = map(int, m.groups()); print((x1 + x2) // 2, (y1 + y2) // 2)" | xargs -r adb shell input tap
+    sleep 2
+  fi
+}
 prefs() { adb shell run-as "$PKG" cat shared_prefs/MushafWidget.xml; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 tap_text() {
+  dismiss_anr
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null
   local bounds
   bounds=$(adb shell cat /sdcard/ui.xml | python3 -c "
@@ -30,6 +43,8 @@ adb shell am start -W -n "$PKG/.MainActivity"
 sleep 8
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.WidgetPreviewActivity"
+sleep 3
+dismiss_anr
 sleep 3
 shot 01_widget
 echo "== before =="; prefs | tee "$OUT/prefs_before.xml"
