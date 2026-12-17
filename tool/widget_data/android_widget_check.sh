@@ -23,6 +23,11 @@ print((x1 + x2) // 2, (y1 + y2) // 2)")
   adb shell input tap $bounds
 }
 
+# flutter drive removes the app when it ends: put the debug build back and
+# run it once, so the widget gets the app's page.
+adb install -r build/app/outputs/flutter-apk/app-debug.apk
+adb shell am start -W -n "$PKG/.MainActivity"
+sleep 8
 adb shell am force-stop "$PKG"
 adb shell am start -W -n "$PKG/.WidgetPreviewActivity"
 sleep 3
