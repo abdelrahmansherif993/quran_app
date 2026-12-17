@@ -9,6 +9,7 @@ class PreferencesDataSource {
   static const _theme = 'reader.theme';
   static const _mode = 'reader.mode';
   static const _lastPage = 'reader.lastPage';
+  static const _widgetSeenMove = 'widget.seenMovedAt';
   static const _bookmarks = 'reader.bookmarks';
   static const _uiScale = 'app.uiScale';
   static const _keepScreenOn = 'app.keepScreenOn';
@@ -27,6 +28,11 @@ class PreferencesDataSource {
 
   int? get lastPage => _prefs.getInt(_lastPage);
   Future<void> setLastPage(int value) => _prefs.setInt(_lastPage, value);
+
+  /// The last page turn on the home screen widget the app has followed.
+  int get widgetSeenMove => _prefs.getInt(_widgetSeenMove) ?? 0;
+  Future<void> setWidgetSeenMove(int value) =>
+      _prefs.setInt(_widgetSeenMove, value);
 
   List<String> get bookmarks => _prefs.getStringList(_bookmarks) ?? const [];
   Future<void> setBookmarks(List<String> value) =>

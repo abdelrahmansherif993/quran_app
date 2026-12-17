@@ -75,6 +75,8 @@ flutter:
   assets:
     - assets/words/
     - assets/words/audio/
+    # Quran text for the home screen widget (see tool/widget_data/).
+    - assets/widget/
 
 
   # To add assets to your application, add an assets section, like this:

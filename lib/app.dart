@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/constants.dart';
 import 'core/theme/app_theme.dart';
+import 'viewmodels/reader_view_model.dart';
 import 'viewmodels/settings_view_model.dart';
 import 'views/reader/reader_screen.dart';
 
@@ -37,7 +38,40 @@ class QuranApp extends ConsumerWidget {
           child: child!,
         );
       },
-      home: const ReaderScreen(),
+      home: const _HomeWidgetSync(child: ReaderScreen()),
     );
   }
+}
+
+/// Keeps the app and the home screen widget on the same page: at launch and
+/// every time the app comes back to the front.
+class _HomeWidgetSync extends ConsumerStatefulWidget {
+  const _HomeWidgetSync({required this.child});
+  final Widget child;
+
+  @override
+  ConsumerState<_HomeWidgetSync> createState() => _HomeWidgetSyncState();
+}
+
+class _HomeWidgetSyncState extends ConsumerState<_HomeWidgetSync> {
+  late final AppLifecycleListener _lifecycle;
+
+  void _sync() =>
+      ref.read(readerViewModelProvider.notifier).syncWithHomeWidget();
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _sync);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
