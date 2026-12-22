@@ -57,6 +57,9 @@ int? _place(InlineSpan root, TextSpan hit, List<String> verseWords) {
     if (i == at) position = words.length;
     words.add(leaves[i].text!);
   }
+  // In a few verses the library draws the ayah number like a word (12:11).
+  if (!verseWords.contains(words.last)) words.removeLast();
+  if (position >= words.length) return null; // the press was on the number
   // Where this run of words starts in the verse (a verse can span lines).
   for (var start = 0; start + words.length <= verseWords.length; start++) {
     var same = true;

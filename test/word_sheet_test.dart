@@ -214,12 +214,13 @@ void main() {
 
   group('long press on a word', () {
     Future<(ProviderContainer, _FakePlayer)> pumpApp(
-      WidgetTester tester,
-    ) async {
+      WidgetTester tester, {
+      int page = 3,
+    }) async {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
-      SharedPreferences.setMockInitialValues({'reader.lastPage': 3});
+      SharedPreferences.setMockInitialValues({'reader.lastPage': page});
       final sp = await SharedPreferences.getInstance();
       final player = _FakePlayer();
       final c = ProviderContainer(
@@ -306,6 +307,26 @@ void main() {
       expect(c.read(readerViewModelProvider).selectedWord, isNull);
       expect(c.read(readerViewModelProvider).selectedVerse, isNotNull);
     });
+
+    // In three verses the library draws the ayah number like a word.
+    for (final (verse, page) in const [
+      (VerseRef(12, 11), 236),
+      (VerseRef(41, 47), 482),
+      (VerseRef(41, 51), 482),
+    ]) {
+      testWidgets('last word of ${verse.surah}:${verse.verse}', (tester) async {
+        final (c, _) = await pumpApp(tester, page: page);
+        final verseWords = _quran.glyphWords(verse);
+        final target = drawnWords(tester)
+            .lastWhere((w) => w.text == verseWords.last);
+        await tester.longPressAt(target.center);
+        await tester.pumpAndSettle();
+        expect(
+          c.read(readerViewModelProvider).selectedWord,
+          WordRef(verse, verseWords.length - 1),
+        );
+      });
+    }
 
     testWidgets('large text mode: a long press on a word opens the sheet', (
       tester,
