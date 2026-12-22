@@ -1,0 +1,57 @@
+name: iPhone app file (IPA)
+
+# Builds the iPhone app as an unsigned IPA and puts it on the ios-ipa branch.
+# iOS only installs signed apps: SideStore, AltStore or Sideloadly sign it with
+# your own Apple Account when they install it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    # Mac runners are often short, so both kinds try: either one is enough.
+    name: IPA (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: Pack the IPA and check it
+        run: |
+          set -euo pipefail
+          APP=build/ios/iphoneos/Runner.app
+          mkdir -p out/Payload
+          cp -R "$APP" out/Payload/
+          (cd out && zip -qry MushafAlBirr.ipa Payload && rm -rf Payload)
+          plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$APP/Info.plist"; }
+          {
+            echo "commit: ${{ github.sha }}"
+            echo "built on: ${{ matrix.runner }}, $(xcodebuild -version | tr '\n' ' ')"
+            echo "name: $(plist CFBundleDisplayName)"
+            echo "bundle: $(plist CFBundleIdentifier)"
+            echo "version: $(plist CFBundleShortVersionString) ($(plist CFBundleVersion))"
+            echo "minimum iOS: $(plist MinimumOSVersion)"
+            echo "architectures: $(lipo -archs "$APP/Runner")"
+            echo "size: $(du -m out/MushafAlBirr.ipa | cut -f1) MB"
+            echo "sha256: $(shasum -a 256 out/MushafAlBirr.ipa | cut -d' ' -f1)"
+          } | tee out/ipa_report.txt
+          lipo -archs "$APP/Runner" | grep -qw arm64
+      - name: Push the IPA to the ios-ipa branch
+        run: |
+          cd out
+          git init -q -b ios-ipa
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "Unsigned IPA for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ios-ipa
