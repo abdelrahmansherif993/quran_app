@@ -61,6 +61,27 @@ jobs:
           --driver=test_driver/integration_test.dart
           --target=integration_test/app_test.dart
           -d "$UDID"
+      - name: Run the app on an iPad simulator
+        if: always()
+        run: |
+          mkdir -p screenshots
+          if [ -d screenshots/ios ]; then mv screenshots/ios screenshots/iphone; fi
+          IPAD=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devs = json.load(sys.stdin)['devices']
+          for runtime, items in sorted(devs.items(), reverse=True):
+              if 'iOS' not in runtime: continue
+              for d in items:
+                  if d['name'].startswith('iPad'):
+                      print(d['udid']); raise SystemExit
+          ")
+          xcrun simctl boot "$IPAD"
+          xcrun simctl bootstatus "$IPAD" -b
+          flutter drive \
+            --driver=test_driver/integration_test.dart \
+            --target=integration_test/app_test.dart \
+            -d "$IPAD"
+          mv screenshots/ios screenshots/ipad
       - name: Full simulator screenshot
         if: always()
         run: |
@@ -82,9 +103,13 @@ jobs:
           path: screenshots/
 
   android:
-    name: Android Emulator
+    name: Android Emulator (API ${{ matrix.api }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [26, 34, 35] # Android 8, 14 and 15
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -104,7 +129,7 @@ jobs:
       - name: Run the app on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_6
@@ -113,7 +138,7 @@ jobs:
             flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d emulator-5554
             bash tool/widget_data/android_widget_check.sh
       - name: Build release APK and report its size and permissions
-        if: always()
+        if: always() && matrix.api == 34
         run: |
           flutter build apk --release
           flutter build apk --release --split-per-abi
@@ -134,19 +159,19 @@ jobs:
             echo "::error::The release APK asks for the INTERNET permission"
             exit 1
           fi
-      - name: Push screenshots to the screenshots-android branch
+      - name: Push screenshots to the screenshots-android-${{ matrix.api }} branch
         if: always()
         run: |
           mkdir -p screenshots && cd screenshots
-          git init -q -b screenshots-android
+          git init -q -b screenshots-android-${{ matrix.api }}
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
             commit -q --allow-empty -m "android screenshots for ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-android
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-android-${{ matrix.api }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: android-screenshots-and-apk
+          name: android-screenshots-and-apk-${{ matrix.api }}
           path: |
             screenshots/
             build/app/outputs/flutter-apk/*-release.apk

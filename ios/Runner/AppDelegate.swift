@@ -19,11 +19,25 @@ import WidgetKit
   }
 }
 
+/// The App Group as it was signed. SideStore and AltStore add the team's id
+/// to its name; the profile they put in the bundle has the name they used.
+private func signedAppGroup() -> String {
+  let base = "group.com.quran.reader.quranApp"
+  guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+        let data = try? Data(contentsOf: url),
+        let profile = String(data: data, encoding: .isoLatin1),
+        let found = profile.range(
+          of: "group\\.com\\.quran\\.reader\\.quranApp[A-Za-z0-9.-]*",
+          options: [.regularExpression, .caseInsensitive])
+  else { return base }
+  return String(profile[found])
+}
+
 /// The home screen widget (ios/MushafWidget and
 /// lib/core/services/home_screen_widget.dart) keeps its place in App Group
 /// defaults that the app shares with it.
 enum MushafHomeWidget {
-  private static let defaults = UserDefaults(suiteName: "group.com.quran.reader.quranApp")
+  private static let defaults = UserDefaults(suiteName: signedAppGroup())
 
   static func register(messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(name: "mushaf/home_widget", binaryMessenger: messenger)

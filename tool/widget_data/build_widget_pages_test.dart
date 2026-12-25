@@ -12,6 +12,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qcf_quran_lite/qcf_quran_lite.dart';
+import 'package:quran_app/data/models/verse_ref.dart';
+import 'package:quran_app/data/repositories/quran_repository.dart';
 
 /// Most characters (letters + marks) on one widget screen.
 const _budget = 260;
@@ -20,10 +22,10 @@ const _digits = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 String _ar(int n) =>
     n.toString().split('').map((d) => _digits[int.parse(d)]).join();
 
-final _trailingNumber = RegExp(r'[\s\u06DD]*[\u0660-\u0669\u06F0-\u06F9]+\s*$');
+final _quran = QuranRepository();
 
 String _verse(int s, int a) =>
-    '${getVerse(s, a).replaceAll('\n', ' ').replaceAll(_trailingNumber, '').trim()} ﴿${_ar(a)}﴾';
+    '${_quran.verseText(VerseRef(s, a))} ﴿${_ar(a)}﴾';
 
 void main() {
   test('build widget pages', () {
@@ -78,7 +80,7 @@ void main() {
       lines.add(
         jsonEncode({
           't': names.length == 1 ? 'سورة ${names.first}' : names.join(' • '),
-          'j': getCurrentJuzNumberForPage(page),
+          'j': _quran.juzOfPage(page),
           'p': parts,
         }),
       );

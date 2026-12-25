@@ -26,7 +26,8 @@ class VerseActionsSheet extends ConsumerWidget {
         'الآية ${ArabicUtils.toArabicDigits(verse.verse)}';
 
     return SafeArea(
-      child: Padding(
+      // Scrolls when the phone is on its side.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,

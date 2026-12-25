@@ -9,8 +9,22 @@ import WidgetKit
 // Shares its place with the app through App Group defaults; the app reaches
 // them from AppDelegate (see lib/core/services/home_screen_widget.dart).
 
+/// The App Group as it was signed. SideStore and AltStore add the team's id
+/// to its name; the profile they put in the bundle has the name they used.
+private func signedAppGroup() -> String {
+  let base = "group.com.quran.reader.quranApp"
+  guard let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+        let data = try? Data(contentsOf: url),
+        let profile = String(data: data, encoding: .isoLatin1),
+        let found = profile.range(
+          of: "group\\.com\\.quran\\.reader\\.quranApp[A-Za-z0-9.-]*",
+          options: [.regularExpression, .caseInsensitive])
+  else { return base }
+  return String(profile[found])
+}
+
 private enum Shared {
-  static let group = "group.com.quran.reader.quranApp"
+  static let group = signedAppGroup()
   static let pageKey = "page"
   static let partKey = "part"
   static let movedAtKey = "movedAt"

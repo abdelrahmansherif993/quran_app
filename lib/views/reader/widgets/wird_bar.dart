@@ -40,8 +40,6 @@ class WirdBar extends ConsumerWidget {
               Expanded(
                 child: Text(
                   'ورد اليوم: صفحة ${n(page - today.fromPage + 1)} من ${n(today.pageCount)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,

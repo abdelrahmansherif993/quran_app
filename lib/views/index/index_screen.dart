@@ -21,7 +21,7 @@ class IndexScreen extends ConsumerWidget {
       length: 3,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('الفهرس'),
+          title: const FittedBox(fit: BoxFit.scaleDown, child: Text('الفهرس')),
           bottom: const TabBar(
             labelStyle: TextStyle(fontSize: 19, fontWeight: FontWeight.w700),
             unselectedLabelStyle: TextStyle(fontSize: 18),
@@ -114,7 +114,8 @@ class _SurahsTab extends ConsumerWidget {
           child: TextField(
             style: const TextStyle(fontSize: 20),
             decoration: const InputDecoration(
-              hintText: 'ابحث باسم السورة أو رقمها',
+              hintText: 'اسم السورة أو رقمها',
+              hintMaxLines: 2,
               prefixIcon: Icon(Icons.search_rounded, size: 28),
               border: OutlineInputBorder(),
             ),
@@ -132,12 +133,17 @@ class _SurahsTab extends ConsumerWidget {
                 title: s.fullName,
                 subtitle:
                     '${s.revelationLabel} • '
-                    '${ArabicUtils.toArabicDigits(s.verseCount)} آية',
+                    '${ArabicUtils.verses(s.verseCount)}',
                 trailing: Text(
                   'ص ${ArabicUtils.toArabicDigits(s.startPage)}',
                   style: const TextStyle(fontSize: 16),
                 ),
-                onTap: () => _openPage(context, ref, s.startPage),
+                onTap: () {
+                  ref
+                      .read(readerViewModelProvider.notifier)
+                      .goToSurah(s.number);
+                  Navigator.of(context).pop();
+                },
               );
             },
           ),
