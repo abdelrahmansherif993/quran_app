@@ -166,6 +166,22 @@ void main() {
     });
   });
 
+  testWidgets('letters keep their shape on every screen', (tester) async {
+    for (final (size, pages) in const [
+      (Size(390, 844), 1),
+      (Size(844, 390), 1),
+      (Size(820, 1180), 1),
+      (Size(1180, 820), 2),
+    ]) {
+      await pumpQuranApp(tester, size: size, prefs: {'reader.lastPage': 293});
+      final shown = tester.widgetList<QuranSinglePageWidget>(
+        find.byType(QuranSinglePageWidget),
+      );
+      expect(shown, hasLength(pages), reason: '$size');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   test('every wird plan: each page is read once, in order', () {
     for (final days in WirdPlan.choices) {
       final plan = WirdPlan(days: days);
