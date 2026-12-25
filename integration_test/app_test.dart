@@ -186,6 +186,9 @@ void main() {
 
     // Al-A'raf 46, where the mushaf's data lacks a letter-order mark.
     container.read(readerViewModelProvider.notifier).goToPage(156);
+    await tester.pumpAndSettle();
+    expect(pageNumber(156), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
     await shot(tester, '17_page_156');
     container
         .read(settingsViewModelProvider.notifier)
@@ -197,9 +200,13 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'سورة الفلق');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('سورة الفلق').first);
+    // The first match is the search box itself.
+    await tester.tap(find.text('سورة الفلق').last);
     await tester.pumpAndSettle();
-    expect(find.text('سورة الفلق'), findsWidgets);
+    expect(find.byType(TextField), findsNothing);
+    final reader = container.read(readerViewModelProvider);
+    expect((reader.verse.surah, reader.verse.verse), (113, 1));
+    await tester.pump(const Duration(seconds: 1));
     await shot(tester, '19_large_text_al_falaq');
   });
 }
