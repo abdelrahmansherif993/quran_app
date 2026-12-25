@@ -1,0 +1,22 @@
+== Sizes (MB) ==
+69  app-arm64-v8a-release.apk
+67  app-armeabi-v7a-release.apk
+110  app-release.apk
+70  app-x86_64-release.apk
+
+== Permissions in app-arm64-v8a-release.apk ==
+package: com.quran.reader.quran_app
+permission: com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+== Permissions in app-armeabi-v7a-release.apk ==
+package: com.quran.reader.quran_app
+permission: com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+== Permissions in app-release.apk ==
+package: com.quran.reader.quran_app
+permission: com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+== Permissions in app-x86_64-release.apk ==
+package: com.quran.reader.quran_app
+permission: com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+uses-permission: name='com.quran.reader.quran_app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
