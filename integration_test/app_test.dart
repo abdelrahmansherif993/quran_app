@@ -66,7 +66,9 @@ void main() {
     await shot(tester, '04_al_kahf');
 
     // Long-press a word, then open the verse actions and bookmark the page.
-    await tester.longPressAt(tester.getCenter(find.byType(PageView).first));
+    await tester.pump(const Duration(seconds: 1)); // the keyboard closes
+    await tester.pumpAndSettle();
+    await tester.longPressAt(drawnWords(tester)[9].center);
     await tester.pumpAndSettle();
     expect(find.text('المعنى'), findsOneWidget); // the word screen
     await tester.tap(find.text('نسخ الآية أو حفظ علامة'));

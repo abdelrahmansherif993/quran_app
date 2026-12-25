@@ -26,13 +26,14 @@ jobs:
   ios:
     # arm64 macOS runners are often short on capacity, so the Intel image
     # runs too: whichever gets a machine gives a result.
-    name: iOS Simulator (${{ matrix.runner }})
+    name: ${{ matrix.device }} Simulator (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         runner: [macos-latest, macos-15-intel]
+        device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -40,7 +41,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Boot an iPhone simulator
+      - name: Boot an ${{ matrix.device }} simulator
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json, sys
@@ -48,7 +49,7 @@ jobs:
           for runtime, items in sorted(devs.items(), reverse=True):
               if 'iOS' not in runtime: continue
               for d in items:
-                  if d['name'].startswith('iPhone') and 'Pro Max' not in d['name']:
+                  if d['name'].startswith('${{ matrix.device }}') and 'Pro Max' not in d['name']:
                       print(d['udid']); raise SystemExit
           ")
           echo "Using simulator $UDID"
@@ -56,50 +57,30 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           echo "UDID=$UDID" >> "$GITHUB_ENV"
       - name: Run the app on the simulator
+        timeout-minutes: 35
         run: >
           flutter drive
           --driver=test_driver/integration_test.dart
           --target=integration_test/app_test.dart
           -d "$UDID"
-      - name: Run the app on an iPad simulator
-        if: always()
-        run: |
-          mkdir -p screenshots
-          if [ -d screenshots/ios ]; then mv screenshots/ios screenshots/iphone; fi
-          IPAD=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          devs = json.load(sys.stdin)['devices']
-          for runtime, items in sorted(devs.items(), reverse=True):
-              if 'iOS' not in runtime: continue
-              for d in items:
-                  if d['name'].startswith('iPad'):
-                      print(d['udid']); raise SystemExit
-          ")
-          xcrun simctl boot "$IPAD"
-          xcrun simctl bootstatus "$IPAD" -b
-          flutter drive \
-            --driver=test_driver/integration_test.dart \
-            --target=integration_test/app_test.dart \
-            -d "$IPAD"
-          mv screenshots/ios screenshots/ipad
       - name: Full simulator screenshot
         if: always()
         run: |
           mkdir -p screenshots/ios
           xcrun simctl io "$UDID" screenshot screenshots/ios/99_simulator.png || true
-      - name: Push screenshots to the screenshots-ios-${{ matrix.runner }} branch
+      - name: Push screenshots to the screenshots-ios-${{ matrix.device }}-${{ matrix.runner }} branch
         if: always()
         run: |
           mkdir -p screenshots && cd screenshots
-          git init -q -b screenshots-ios-${{ matrix.runner }}
+          git init -q -b screenshots-ios-${{ matrix.device }}-${{ matrix.runner }}
           git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
             commit -q --allow-empty -m "ios screenshots for ${{ github.sha }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios-${{ matrix.runner }}
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" screenshots-ios-${{ matrix.device }}-${{ matrix.runner }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screenshots-${{ matrix.runner }}
+          name: ios-screenshots-${{ matrix.device }}-${{ matrix.runner }}
           path: screenshots/
 
   android:
