@@ -62,6 +62,14 @@ class _MushafViewState extends ConsumerState<MushafView> {
               ).copyWith(fontWeight: FontWeight.w700)
             : null,
         pageBackgroundColor: palette.background,
+        // The library lists the verses of a printed line last to first and
+        // counts on them being laid out left to right. Under the page view's
+        // right-to-left direction Flutter reverses them again, which would
+        // put verse 4 before verse 3. The words inside each verse, and the
+        // swiping, keep their own right-to-left direction.
+        // Checked for all 604 pages in test/mushaf_order_test.dart.
+        pageBackgroundBuilder: (_, page) =>
+            Directionality(textDirection: TextDirection.ltr, child: page),
         highlights: [
           if (selected != null)
             HighlightVerse(
