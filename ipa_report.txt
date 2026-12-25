@@ -1,0 +1,9 @@
+commit: 0e7ac08d600e94fc5d4d35804e03b39f94a32142
+built on: macos-15-intel, Xcode 16.4 Build version 16F6 
+name: مصحف البِرّ
+bundle: com.quran.reader.quranApp
+version: 1.1.2 (4)
+minimum iOS: 15.0
+architectures: arm64
+size: 57 MB
+sha256: c0076a2f149edb6f8ef5f5c99452a266028cd2ff3dc3fa0bd3ba4cee6f8fd39e
