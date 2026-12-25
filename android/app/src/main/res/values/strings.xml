@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mushaf_widget_label">أكمل القراءة</string>
+    <string name="mushaf_widget_description">اقرأ القرآن من الشاشة الرئيسية من آخر صفحة وقفت عندها</string>
+</resources>

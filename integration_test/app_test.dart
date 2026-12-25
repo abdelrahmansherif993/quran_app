@@ -8,7 +8,10 @@ import 'package:quran_app/app.dart';
 import 'package:quran_app/core/services/word_audio_player.dart';
 import 'package:quran_app/core/utils/arabic_utils.dart';
 import 'package:quran_app/main.dart' as app;
+import 'package:quran_app/data/models/reader_settings.dart';
 import 'package:quran_app/providers/core_providers.dart';
+import 'package:quran_app/viewmodels/reader_view_model.dart';
+import 'package:quran_app/viewmodels/settings_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/word_spans.dart';
@@ -63,7 +66,9 @@ void main() {
     await shot(tester, '04_al_kahf');
 
     // Long-press a word, then open the verse actions and bookmark the page.
-    await tester.longPressAt(tester.getCenter(find.byType(PageView).first));
+    await tester.pump(const Duration(seconds: 1)); // the keyboard closes
+    await tester.pumpAndSettle();
+    await tester.longPressAt(drawnWords(tester)[9].center);
     await tester.pumpAndSettle();
     expect(find.text('المعنى'), findsOneWidget); // the word screen
     await tester.tap(find.text('نسخ الآية أو حفظ علامة'));
@@ -178,5 +183,32 @@ void main() {
     expect(player.lastDuration, isNotNull);
     // ignore: avoid_print
     print('word clip played, decoder length: ${player.lastDuration}');
+    await tester.tapAt(const Offset(20, 60)); // close the word screen
+    await tester.pumpAndSettle();
+
+    // Al-A'raf 46, where the mushaf's data lacks a letter-order mark.
+    container.read(readerViewModelProvider.notifier).goToPage(156);
+    await tester.pumpAndSettle();
+    expect(pageNumber(156), findsWidgets);
+    await tester.pump(const Duration(seconds: 1));
+    await shot(tester, '17_page_156');
+    container
+        .read(settingsViewModelProvider.notifier)
+        .setReadingMode(ReadingMode.largeText);
+    await shot(tester, '18_large_text_page_156');
+
+    // The index opens the surah asked for, at its first verse.
+    await tester.tap(find.byTooltip('الفهرس'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'سورة الفلق');
+    await tester.pumpAndSettle();
+    // The first match is the search box itself.
+    await tester.tap(find.text('سورة الفلق').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    final reader = container.read(readerViewModelProvider);
+    expect((reader.verse.surah, reader.verse.verse), (113, 1));
+    await tester.pump(const Duration(seconds: 1));
+    await shot(tester, '19_large_text_al_falaq');
   });
 }

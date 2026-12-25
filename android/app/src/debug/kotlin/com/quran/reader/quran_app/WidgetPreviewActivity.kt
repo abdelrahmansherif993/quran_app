@@ -1,0 +1,42 @@
+package com.quran.reader.quran_app
+
+import android.app.Activity
+import android.content.SharedPreferences
+import android.os.Bundle
+import android.widget.FrameLayout
+
+/**
+ * Debug builds only: shows the home screen widget, drawn from the same
+ * RemoteViews the launcher gets, so device tests can screenshot it and
+ * press its buttons without adding it to a launcher.
+ */
+class WidgetPreviewActivity : Activity() {
+    private lateinit var frame: FrameLayout
+    private val prefs by lazy { MushafWidgetProvider.prefs(this) }
+    private val onChange = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        frame.post { show() }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val pad = (24 * resources.displayMetrics.density).toInt()
+        frame = FrameLayout(this).apply { setPadding(pad, pad * 3, pad, pad * 3) }
+        setContentView(frame)
+        prefs.registerOnSharedPreferenceChangeListener(onChange)
+        show()
+    }
+
+    override fun onDestroy() {
+        prefs.unregisterOnSharedPreferenceChangeListener(onChange)
+        super.onDestroy()
+    }
+
+    private fun show() {
+        frame.removeAllViews()
+        val size = (360 * resources.displayMetrics.density).toInt()
+        frame.addView(
+            MushafWidgetProvider.views(this).apply(this, frame),
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, size),
+        )
+    }
+}

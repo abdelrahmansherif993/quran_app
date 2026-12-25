@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../datasources/preferences_datasource.dart';
 import '../models/wird_plan.dart';
 
@@ -8,24 +10,23 @@ class WirdRepository {
   /// The current plan, or null if the user hasn't started one.
   WirdPlan? load() {
     final days = _prefs.wirdDays;
-    if (days == null || days <= 0) return null;
+    if (!WirdPlan.choices.contains(days)) return null;
     return WirdPlan(
-      days: days,
+      days: days!,
       done: _prefs.wirdDone.clamp(0, days),
-      khatmas: _prefs.wirdKhatmas,
+      khatmas: khatmas,
     );
   }
 
-  int get khatmas => _prefs.wirdKhatmas;
+  int get khatmas => math.max(0, _prefs.wirdKhatmas);
 
-  Future<void> save(WirdPlan plan) async {
-    await _prefs.setWirdDays(plan.days);
-    await _prefs.setWirdDone(plan.done);
-    await _prefs.setWirdKhatmas(plan.khatmas);
-  }
+  // All at once, so closing the app cannot leave half of it saved.
+  Future<void> save(WirdPlan plan) => Future.wait([
+    _prefs.setWirdDays(plan.days),
+    _prefs.setWirdDone(plan.done),
+    _prefs.setWirdKhatmas(plan.khatmas),
+  ]);
 
-  Future<void> clear() async {
-    await _prefs.clearWirdDays();
-    await _prefs.setWirdDone(0);
-  }
+  Future<void> clear() =>
+      Future.wait([_prefs.clearWirdDays(), _prefs.setWirdDone(0)]);
 }

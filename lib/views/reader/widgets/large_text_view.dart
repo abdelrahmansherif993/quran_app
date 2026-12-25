@@ -27,12 +27,15 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
   final _scroller = ItemScrollController();
 
   /// The surah on screen, and the verse to open it at.
-  late VerseRef _start;
+  late VerseRef _start = ref.read(readerViewModelProvider).verse;
+
+  /// The verse just opened stays the current one until it leaves the screen
+  /// (near the end of a surah it cannot be scrolled up to the top).
+  late VerseRef? _opened = _start;
 
   @override
   void initState() {
     super.initState();
-    _start = _startFor(ref.read(readerViewModelProvider).currentPage);
     _positions.itemPositions.addListener(_onScroll);
   }
 
@@ -42,21 +45,22 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
     super.dispose();
   }
 
-  VerseRef _startFor(int page) =>
-      ref.read(quranRepositoryProvider).firstVerseOnPage(page);
-
   /// Keeps the current page (and last-read position) in sync while scrolling.
   void _onScroll() {
     final visible = _positions.itemPositions.value.where(
       (p) => p.itemTrailingEdge > 0.1 && p.index > 0,
     );
     if (visible.isEmpty) return;
+    if (visible.any((p) => p.index == _opened?.verse)) return;
+    _opened = null;
     final verse = visible.map((p) => p.index).reduce((a, b) => a < b ? a : b);
-    final page = ref
-        .read(quranRepositoryProvider)
-        .pageOf(VerseRef(_start.surah, verse));
-    ref.read(readerViewModelProvider.notifier).onPageChanged(page);
+    ref
+        .read(readerViewModelProvider.notifier)
+        .onVerseShown(VerseRef(_start.surah, verse));
   }
+
+  /// Item 0 is the surah's title, then one item per verse.
+  int _indexOf(VerseRef verse) => verse.verse == 1 ? 0 : verse.verse;
 
   void _openSurah(int surah) {
     if (surah < 1 || surah > AppConstants.totalSurahs) return;
@@ -65,12 +69,15 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
 
   @override
   Widget build(BuildContext context) {
-    // A jump from the index / bookmarks opens the surah of that page.
-    ref.listen(readerViewModelProvider.select((s) => s.currentPage), (_, page) {
-      final repo = ref.read(quranRepositoryProvider);
-      final onPage = repo.surahsOnPage(page).map((s) => s.number);
-      if (onPage.contains(_start.surah)) return; // still inside this surah
-      setState(() => _start = _startFor(page));
+    // A jump from the index, a bookmark or the wird.
+    ref.listen(readerViewModelProvider.select((s) => s.jumps), (_, _) {
+      final verse = ref.read(readerViewModelProvider).verse;
+      final sameSurah = verse.surah == _start.surah;
+      _opened = verse;
+      setState(() => _start = verse);
+      if (sameSurah && _scroller.isAttached) {
+        _scroller.jumpTo(index: _indexOf(verse));
+      }
     });
 
     final palette = context.palette;
@@ -93,7 +100,7 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
               surahNumber: surah,
               itemScrollController: _scroller,
               itemPositionsListener: _positions,
-              initialScrollIndex: _start.verse == 1 ? 0 : _start.verse,
+              initialScrollIndex: _indexOf(_start),
               fontSize: settings.fontSize,
               isDarkMode: palette.isDark,
               ayahStyle: palette.isHighContrast

@@ -9,11 +9,20 @@ import '../providers/core_providers.dart';
 class ReaderState {
   const ReaderState({
     required this.currentPage,
+    required this.verse,
+    this.jumps = 0,
     this.selectedVerse,
     this.selectedWord,
   });
 
   final int currentPage;
+
+  /// The verse at the top in large-text mode (always on [currentPage]).
+  final VerseRef verse;
+
+  /// Goes up each time the reader is asked to open somewhere (index,
+  /// bookmark, wird ...), and not when the user turns pages or scrolls.
+  final int jumps;
 
   /// The verse the user pressed, highlighted on the page.
   final VerseRef? selectedVerse;
@@ -24,40 +33,98 @@ class ReaderState {
 
 class ReaderViewModel extends Notifier<ReaderState> {
   @override
-  ReaderState build() => ReaderState(
-    currentPage: ref.read(settingsRepositoryProvider).lastReadPage,
-  );
+  ReaderState build() {
+    final settings = ref.read(settingsRepositoryProvider);
+    final repo = ref.read(quranRepositoryProvider);
+    final page = settings.lastReadPage;
+    final saved = settings.lastReadVerse;
+    return ReaderState(
+      currentPage: page,
+      verse: saved != null && repo.contains(saved) && repo.pageOf(saved) == page
+          ? saved
+          : repo.firstVerseOnPage(page),
+    );
+  }
 
-  /// Called when the visible page changes (swipe or scroll).
+  void _save({required bool pageChanged}) {
+    ref
+        .read(settingsRepositoryProvider)
+        .saveLastRead(state.currentPage, state.verse);
+    if (pageChanged) {
+      ref.read(homeScreenWidgetProvider).showPage(state.currentPage);
+    }
+  }
+
+  /// Follows pages turned on the home screen widget (at launch and each time
+  /// the app comes back), otherwise keeps the widget on the app's page.
+  Future<void> syncWithHomeWidget() async {
+    final settings = ref.read(settingsRepositoryProvider);
+    final moved = await ref.read(homeScreenWidgetProvider).pageMovedOnWidget();
+    if (!ref.mounted) return;
+    if (moved != null && moved.movedAt > settings.widgetSeenMove) {
+      await settings.saveWidgetSeenMove(moved.movedAt);
+      if (!ref.mounted) return;
+      goToPage(moved.page);
+    } else {
+      ref.read(homeScreenWidgetProvider).showPage(state.currentPage);
+    }
+  }
+
+  /// Called when the user turns a mushaf page.
   void onPageChanged(int page) {
     if (page == state.currentPage) return;
+    _showing(ref.read(quranRepositoryProvider).firstVerseOnPage(page));
+  }
+
+  /// Called while scrolling in large-text mode: [verse] is now at the top.
+  void onVerseShown(VerseRef verse) {
+    if (verse != state.verse) _showing(verse);
+  }
+
+  void _showing(VerseRef verse) {
+    final page = ref.read(quranRepositoryProvider).pageOf(verse);
+    final pageChanged = page != state.currentPage;
     state = ReaderState(
       currentPage: page,
+      verse: verse,
+      jumps: state.jumps,
       selectedVerse: state.selectedVerse,
       selectedWord: state.selectedWord,
     );
-    ref.read(settingsRepositoryProvider).saveLastReadPage(page);
+    _save(pageChanged: pageChanged);
   }
 
-  /// Requests a jump to [page] (from the index or bookmarks).
-  void goToPage(int page) {
-    final target = page.clamp(1, AppConstants.totalPages);
-    state = ReaderState(currentPage: target);
-    ref.read(settingsRepositoryProvider).saveLastReadPage(target);
+  /// Opens [page] (from a juz, a bookmark, the wird or the widget).
+  void goToPage(int page) => _open(
+    ref
+        .read(quranRepositoryProvider)
+        .firstVerseOnPage(page.clamp(1, AppConstants.totalPages)),
+  );
+
+  /// Opens a surah at its first verse, even when it starts mid-page.
+  void goToSurah(int surahNumber) =>
+      _open(VerseRef(surahNumber.clamp(1, AppConstants.totalSurahs), 1));
+
+  void _open(VerseRef verse) {
+    state = ReaderState(
+      currentPage: ref.read(quranRepositoryProvider).pageOf(verse),
+      verse: verse,
+      jumps: state.jumps + 1,
+    );
+    _save(pageChanged: true);
   }
 
-  /// Opens the next / previous surah (used in large-text mode).
-  void goToSurah(int surahNumber) {
-    final repo = ref.read(quranRepositoryProvider);
-    final n = surahNumber.clamp(1, AppConstants.totalSurahs);
-    goToPage(repo.surah(n).startPage);
-  }
+  void selectVerse(VerseRef? verse) => _select(verse: verse);
 
-  void selectVerse(VerseRef? verse) =>
-      state = ReaderState(currentPage: state.currentPage, selectedVerse: verse);
+  void selectWord(WordRef? word) => _select(word: word);
 
-  void selectWord(WordRef? word) =>
-      state = ReaderState(currentPage: state.currentPage, selectedWord: word);
+  void _select({VerseRef? verse, WordRef? word}) => state = ReaderState(
+    currentPage: state.currentPage,
+    verse: state.verse,
+    jumps: state.jumps,
+    selectedVerse: verse,
+    selectedWord: word,
+  );
 }
 
 final readerViewModelProvider = NotifierProvider<ReaderViewModel, ReaderState>(

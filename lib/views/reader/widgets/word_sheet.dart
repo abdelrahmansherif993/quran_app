@@ -237,7 +237,7 @@ class _MeaningPanel extends ConsumerWidget {
                 ? 'المصدر: مركز تفسير للدراسات القرآنية '
                       '(معاني الكلمات، والمختصر في تفسير القرآن الكريم)'
                 : 'المصدر: مركز تفسير للدراسات القرآنية',
-            style: TextStyle(fontSize: 13, color: palette.muted),
+            style: TextStyle(fontSize: 15, color: palette.muted),
           ),
         ],
       ),
@@ -287,7 +287,7 @@ class _SpeechPanel extends StatelessWidget {
           Text(
             'الصوت: QuranHive (CC BY 4.0) • للإبلاغ عن خطأ في النطق: '
             'qh@quranhive.com',
-            style: TextStyle(fontSize: 13, color: palette.muted),
+            style: TextStyle(fontSize: 15, color: palette.muted),
           ),
         ],
       ),

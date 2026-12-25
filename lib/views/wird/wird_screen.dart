@@ -19,9 +19,12 @@ class WirdScreen extends ConsumerWidget {
     final plan = ref.watch(wirdViewModelProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          'وِردي اليومي',
-          style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            'وِردي اليومي',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700),
+          ),
         ),
       ),
       body: SafeArea(
@@ -63,8 +66,9 @@ class _ChoosePlan extends ConsumerWidget {
             child: _BigChoice(
               title: days == 30
                   ? '${_n(days)} يوم  (جزء كل يوم)'
-                  : '${_n(days)} ${days <= 10 ? 'أيام' : 'يوم'}',
-              subtitle: 'حوالي ${_n(WirdPlan.pagesPerDay(days))} صفحة في اليوم',
+                  : ArabicUtils.days(days),
+              subtitle:
+                  'حوالي ${ArabicUtils.pages(WirdPlan.pagesPerDay(days))} في اليوم',
               onTap: () => ref.read(wirdViewModelProvider.notifier).start(days),
             ),
           ),
@@ -114,7 +118,7 @@ class _Today extends ConsumerWidget {
               style: TextStyle(fontSize: 20, color: palette.text),
             ),
             Text(
-              '(${_n(today.pageCount)} صفحة)',
+              '(${ArabicUtils.pages(today.pageCount)})',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, color: palette.muted),
             ),
@@ -266,7 +270,7 @@ class _Progress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'خلّصت ${_n(plan.done)} من ${_n(plan.days)} يوم',
+          'خلّصت ${_n(plan.done)} من ${ArabicUtils.days(plan.days)}',
           style: TextStyle(fontSize: 20, color: palette.text),
         ),
         const SizedBox(height: 8),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -60,28 +62,38 @@ class ReaderTopBar extends ConsumerWidget {
               ),
             ],
           ),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
-            decoration: BoxDecoration(
-              color: palette.isHighContrast
-                  ? palette.background
-                  : palette.chromeBorder.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.circular(14),
-              border: palette.isHighContrast
-                  ? Border.all(color: palette.text, width: 2)
-                  : null,
-            ),
-            child: Text(
-              ArabicUtils.toArabicDigits(page),
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: palette.isHighContrast ? palette.text : palette.muted,
+          Expanded(
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 22,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: palette.isHighContrast
+                        ? palette.background
+                        : palette.chromeBorder.withValues(alpha: 0.6),
+                    borderRadius: BorderRadius.circular(14),
+                    border: palette.isHighContrast
+                        ? Border.all(color: palette.text, width: 2)
+                        : null,
+                  ),
+                  child: Text(
+                    ArabicUtils.toArabicDigits(page),
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: palette.isHighContrast
+                          ? palette.text
+                          : palette.muted,
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
-          const Spacer(),
           _Capsule(
             children: [
               _BarButton(
@@ -145,8 +157,15 @@ class _BarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    // Grows with the app-wide size setting.
-    icon: Icon(icon, size: MediaQuery.textScalerOf(context).scale(30)),
+    // Grows with the app-wide size setting, as far as the four buttons and
+    // the page number fit side by side (small or zoomed phone screens).
+    icon: Icon(
+      icon,
+      size: math.min(
+        MediaQuery.textScalerOf(context).scale(30),
+        (MediaQuery.sizeOf(context).width - 128) / 4 - 16,
+      ),
+    ),
     tooltip: tooltip,
     color: color ?? context.palette.text,
     onPressed: onTap,

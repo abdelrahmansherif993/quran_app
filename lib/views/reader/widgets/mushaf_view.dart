@@ -38,6 +38,7 @@ class _MushafViewState extends ConsumerState<MushafView> {
       }
     });
 
+    final size = MediaQuery.sizeOf(context);
     final palette = context.palette;
     final isDark = palette.isDark;
     final selected = ref.watch(
@@ -53,6 +54,10 @@ class _MushafViewState extends ConsumerState<MushafView> {
       textColor: palette.text,
       child: QuranPageView(
         pageController: _controller,
+        // Two pages side by side only where neither is squeezed: a big
+        // tablet on its side. Otherwise one page, as wide as the screen.
+        enableTwoPageLayout: size.width > size.height && size.height >= 700,
+        twoPageMinWidth: 1000,
         isDarkMode: isDark,
         // High contrast: heavier Quran text (white on black).
         ayahStyle: palette.isHighContrast
