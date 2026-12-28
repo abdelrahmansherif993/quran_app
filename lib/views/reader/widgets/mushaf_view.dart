@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qcf_quran_lite/qcf_quran_lite.dart';
+// ignore: implementation_imports
+import 'package:qcf_quran_lite/src/widgets/surah_header_widget.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../data/models/verse_ref.dart';
@@ -8,6 +10,21 @@ import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
 import 'library_theme.dart';
 import 'word_finder.dart';
+
+/// The surah's title. At-Tawba has no basmala, so the library gives its title
+/// one line of the page instead of two, and leaves 8 points empty above and
+/// below, which squashes it. It may use most of that empty space.
+Widget _surahTitle(int surah) {
+  final title = SurahHeaderWidget(suraNumber: surah);
+  if (surah != 9) return title;
+  return LayoutBuilder(
+    builder: (_, line) => OverflowBox(
+      minHeight: line.maxHeight + 12,
+      maxHeight: line.maxHeight + 12,
+      child: title,
+    ),
+  );
+}
 
 /// The printed Madani mushaf, one page per swipe (rendered by qcf_quran_lite).
 class MushafView extends ConsumerStatefulWidget {
@@ -85,6 +102,7 @@ class _MushafViewState extends ConsumerState<MushafView> {
           // Checked for all 604 pages in test/mushaf_order_test.dart.
           pageBackgroundBuilder: (_, page) =>
               Directionality(textDirection: TextDirection.ltr, child: page),
+          surahHeaderBuilder: (_, surah) => _surahTitle(surah),
           highlights: [
             if (selected != null)
               HighlightVerse(
