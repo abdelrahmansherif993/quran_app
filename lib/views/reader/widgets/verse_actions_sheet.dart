@@ -41,7 +41,9 @@ class VerseActionsSheet extends ConsumerWidget {
               constraints: const BoxConstraints(maxHeight: 200),
               child: SingleChildScrollView(
                 child: Text(
-                  text,
+                  repo.glyphText(verse),
+                  key: const Key('verse-text'),
+                  semanticsLabel: text,
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,
                   style: QuranTextStyles.hafsStyle(

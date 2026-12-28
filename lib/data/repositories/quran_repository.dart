@@ -33,11 +33,19 @@ class QuranRepository {
     }
   }
 
+  /// Names the library spells with the wrong hamza.
+  static const _surahNames = {
+    14: 'إبراهيم',
+    76: 'الإنسان',
+    82: 'الانفطار',
+    84: 'الانشقاق',
+  };
+
   late final List<SurahInfo> surahs = List.unmodifiable([
     for (var n = 1; n <= AppConstants.totalSurahs; n++)
       SurahInfo(
         number: n,
-        name: qcf.getSurahNameArabic(n),
+        name: _surahNames[n] ?? qcf.getSurahNameArabic(n),
         // The library writes "Makkah", and "makkah" for Al-Jinn.
         isMeccan: qcf.getPlaceOfRevelation(n).toLowerCase() == 'makkah',
         verseCount: qcf.getVerseCount(n),
@@ -93,11 +101,32 @@ class QuranRepository {
   /// Plain verse text. The library's text also has the verse number and the
   /// rub el hizb sign (۞), which are marks on the page and not words of the
   /// verse, so they are dropped here.
-  String verseText(VerseRef ref) => qcf
-      .getVerse(ref.surah, ref.verse)
-      .replaceAll(_layoutMarks, ' ')
-      .replaceAll(_trailingNumber, '')
-      .trim();
+  ///
+  /// This is the text for other apps and the home screen widget, which draw it
+  /// with the phone's own font. The library writes three tanween signs with
+  /// letters that only the King Fahd Complex fonts draw as tanween (elsewhere
+  /// "هُدٗى" gets an inverted damma), so they become the standard ones.
+  /// Inside the app, draw a verse with [glyphText] instead.
+  String verseText(VerseRef ref) {
+    final text = qcf
+        .getVerse(ref.surah, ref.verse)
+        .replaceAll(_layoutMarks, ' ')
+        .replaceAll(_trailingNumber, '')
+        .replaceAll('\u0657', '\u064B')
+        .replaceAll('\u065E', '\u064C')
+        .replaceAll('\u0656', '\u064D')
+        // "كَلَّا" is written with a stretched kaf in 33 verses.
+        .replaceAll('\u0643\u0640\u064E', '\u0643\u064E')
+        .trim();
+    // "ٱلۡمُصَۣيۡطِرُونَ" (52:37): the small seen goes below the sad, as on the
+    // mushaf page. The library's text has it above.
+    return ref == const VerseRef(52, 37)
+        ? text.replaceAll('\u06DC', '\u06E3')
+        : text;
+  }
+
+  /// The verse as the mushaf draws it, for `QuranTextStyles.hafsStyle`.
+  String glyphText(VerseRef ref) => glyphWords(ref).join(' ');
 
   static final _layoutMarks = RegExp('[\n\u00A0۞]+');
   static final _trailingNumber = RegExp(

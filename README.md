@@ -80,6 +80,17 @@ flutter test
 `screenshots-*` branches. The Android job also builds the release APKs, writes their sizes
 and permissions to `apk_report.txt`, and fails if the release app asks for the INTERNET permission.
 
+## Release
+
+- **Android:** create an upload key once with `keytool`, keep it and its passwords somewhere safe, and
+  write `android/key.properties` (never committed): `storeFile`, `storePassword`, `keyAlias`, `keyPassword`.
+  Then `flutter build appbundle --release`. Without that file the build is signed with the debug key,
+  which Google Play does not accept.
+- **iOS:** needs an Apple Developer account. In Xcode, set the Team and the App Group
+  `group.com.quran.reader.quranApp` for both Runner and MushafWidgetExtension.
+- `test/release_review_test.dart` holds a fingerprint of the reviewed Quran text: if an update of
+  `qcf_quran_lite` changes a letter, it fails.
+
 ## Credits
 
 - Quran text, fonts and page layout: [qcf_quran_lite](https://pub.dev/packages/qcf_quran_lite) (MIT), using the King Fahd Complex QCF fonts.

@@ -1,8 +1,22 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'reader_palette.dart';
 
 abstract final class AppTheme {
+  /// Clock and battery icons that show against the page, over its own color.
+  static SystemUiOverlayStyle systemBars(ReaderThemeMode mode) {
+    final palette = ReaderPalette.of(mode);
+    final icons = palette.isDark ? Brightness.light : Brightness.dark;
+    return SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      statusBarIconBrightness: icons, // Android
+      statusBarBrightness: palette.brightness, // iOS
+      systemNavigationBarColor: palette.background,
+      systemNavigationBarIconBrightness: icons,
+    );
+  }
+
   static ThemeData build(ReaderThemeMode mode) {
     final palette = ReaderPalette.of(mode);
     final highContrast = mode == ReaderThemeMode.highContrast;
@@ -32,6 +46,7 @@ abstract final class AppTheme {
         backgroundColor: palette.background,
         foregroundColor: palette.text,
         elevation: 0,
+        systemOverlayStyle: systemBars(mode),
         centerTitle: true,
       ),
       bottomSheetTheme: BottomSheetThemeData(

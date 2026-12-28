@@ -1,4 +1,5 @@
 import AppIntents
+import CoreText
 import SwiftUI
 import WidgetKit
 
@@ -76,11 +77,37 @@ enum MushafPages {
 
   /// The Flutter assets live in the app bundle, two folders above this
   /// extension (Runner.app/PlugIns/MushafWidgetExtension.appex).
-  private static var fileURL: URL {
+  private static func asset(_ path: String) -> URL {
     Bundle.main.bundleURL
       .deletingLastPathComponent()
       .deletingLastPathComponent()
-      .appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/widget/pages.jsonl")
+      .appendingPathComponent("Frameworks/App.framework/flutter_assets/\(path)")
+  }
+
+  private static var fileURL: URL { asset("assets/widget/pages.jsonl") }
+
+  /// The King Fahd Complex font that comes with the app. The phone's own font
+  /// misplaces some marks of the Quran text (a second shadda in "لِلَّهِ").
+  private static let fontName: String? = {
+    let url = asset("packages/qcf_quran_lite/assets/fonts/uthmanic_hafs.ttf")
+    guard let found = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL)
+            as? [CTFontDescriptor],
+          let name = found.first.flatMap({
+            CTFontDescriptorCopyAttribute($0, kCTFontNameAttribute) as? String
+          })
+    else { return nil }
+    CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    return name
+  }()
+
+  static func font(size: CGFloat) -> Font {
+    fontName.map { .custom($0, fixedSize: size) } ?? .system(size: size)
+  }
+
+  /// The font draws verse numbers as ornaments, so they need no brackets.
+  static func display(_ text: String) -> String {
+    guard fontName != nil else { return text }
+    return text.filter { $0 != "\u{FD3E}" && $0 != "\u{FD3F}" }
   }
 
   static func page(_ number: Int) -> Page? {
@@ -188,12 +215,12 @@ struct MushafWidgetView: View {
       }
       if part?.b == 1 {
         Text("بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ")
-          .font(.system(size: 17))
+          .font(MushafPages.font(size: 20))
           .foregroundColor(Palette.text)
       }
 
-      Text(part?.x ?? "افتح التطبيق مرة واحدة لتظهر الصفحة هنا")
-        .font(.system(size: 22))
+      Text(part.map { MushafPages.display($0.x) } ?? "افتح التطبيق مرة واحدة لتظهر الصفحة هنا")
+        .font(MushafPages.font(size: 24))
         .lineSpacing(6)
         .minimumScaleFactor(0.6)
         .multilineTextAlignment(.center)
