@@ -96,11 +96,26 @@ void main() {
           expect(find.text('تم').hitTestable(), findsOneWidget);
           await back();
 
+          await tap(find.byTooltip('الذهاب إلى صفحة'));
+          check('go to page');
+          expect(find.text('اذهب'), findsOneWidget);
+          await back();
+
           await tap(find.byTooltip('الفهرس'));
           check('index');
           await tester.enterText(find.byType(TextField), 'المؤمنون');
           await tester.pumpAndSettle();
           check('index search');
+          await tester.enterText(find.byType(TextField), 'الجنة');
+          await tester.pumpAndSettle();
+          check('word search');
+          await tester.enterText(find.byType(TextField), '٣٠');
+          await tester.pumpAndSettle();
+          check('number search');
+          await tester.enterText(find.byType(TextField), 'ظظظ');
+          await tester.pumpAndSettle();
+          check('nothing found');
+          await tap(find.byTooltip('مسح البحث'));
           await tap(find.text('الأجزاء'));
           check('juz list');
           await tap(find.text('العلامات'));

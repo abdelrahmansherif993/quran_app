@@ -167,14 +167,51 @@ class QuranRepository {
     return words..removeLast(); // the ayah-number ornament
   }
 
+  /// Other names readers know a surah by.
+  static const _otherNames = {
+    9: ['براءة'],
+    17: ['بني إسرائيل'],
+    36: ['ياسين'],
+    38: ['صاد'],
+    40: ['المؤمن'],
+    50: ['قاف'],
+    67: ['تبارك'],
+    68: ['نون'],
+    76: ['الدهر'],
+    78: ['عم'],
+    111: ['تبت'],
+  };
+
+  static String _nameKey(String query) =>
+      ArabicUtils.searchKey(query).replaceFirst(RegExp(r'^سوره(\s+|$)'), '');
+
   /// Matches a surah by its number (٣٦ or 36) or by any part of its name,
   /// with or without the word "سورة", marks, and exact letter forms.
   bool surahMatches(SurahInfo s, String query) {
-    final q = ArabicUtils.searchKey(query)
-        .replaceFirst(RegExp(r'^سوره(\s+|$)'), '');
+    final q = _nameKey(query);
     if (q.isEmpty) return true;
     final number = int.tryParse(ArabicUtils.toWesternDigits(q));
     if (number != null) return s.number == number;
-    return ArabicUtils.searchKey(s.name).contains(q);
+    return ArabicUtils.searchKey(s.name).contains(q) || isNameOf(s, query);
+  }
+
+  /// Whether [query] is the surah's whole name, with or without "ال".
+  bool isNameOf(SurahInfo s, String query) {
+    final q = _nameKey(query);
+    return [
+      s.name,
+      ...?_otherNames[s.number],
+    ].map(ArabicUtils.searchKey).any((name) => name == q || name == 'ال$q');
+  }
+
+  /// The one surah of this name or number, or null.
+  SurahInfo? surahNamed(String query) {
+    final q = _nameKey(query);
+    if (q.isEmpty) return null;
+    for (final s in surahs) {
+      if (isNameOf(s, query)) return s;
+    }
+    final found = surahs.where((s) => surahMatches(s, query)).toList();
+    return found.length == 1 ? found.single : null;
   }
 }

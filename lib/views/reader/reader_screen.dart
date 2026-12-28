@@ -9,6 +9,7 @@ import '../../viewmodels/reader_view_model.dart';
 import '../../viewmodels/settings_view_model.dart';
 import '../index/index_screen.dart';
 import '../wird/wird_screen.dart';
+import 'widgets/go_to_page_sheet.dart';
 import 'widgets/large_text_view.dart';
 import 'widgets/mushaf_view.dart';
 import 'widgets/reader_footer.dart';
@@ -32,9 +33,9 @@ class ReaderScreen extends ConsumerWidget {
     );
     final repo = ref.watch(quranRepositoryProvider);
 
-    void openIndex() =>
-        Navigator.of(context)
-            .push(MaterialPageRoute<void>(builder: (_) => const IndexScreen()));
+    void openIndex({bool search = false}) => Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => IndexScreen(startTyping: search)),
+    );
     void openWird() =>
         Navigator.of(context)
             .push(MaterialPageRoute<void>(builder: (_) => const WirdScreen()));
@@ -78,6 +79,11 @@ class ReaderScreen extends ConsumerWidget {
               page: page,
               onOpenIndex: openIndex,
               onOpenWird: openWird,
+              onPageTap: () => showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                builder: (_) => GoToPageSheet(page: page),
+              ),
               onOpenSettings: () => showModalBottomSheet<void>(
                 context: context,
                 isScrollControlled: true,
@@ -95,6 +101,7 @@ class ReaderScreen extends ConsumerWidget {
               title: repo.pageTitle(page),
               juz: repo.juzOfPage(page),
               onTitleTap: openIndex,
+              onSearch: () => openIndex(search: true),
             ),
           ],
         ),

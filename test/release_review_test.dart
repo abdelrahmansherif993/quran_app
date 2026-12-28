@@ -74,7 +74,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'قققق');
     await tester.pumpAndSettle();
-    expect(find.text('لا توجد سورة بهذا الاسم أو الرقم.'), findsOneWidget);
+    expect(find.textContaining('لا توجد نتيجة.'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'الكهف');
     await tester.pumpAndSettle();
     await tester.tap(find.text('سورة الكهف'));
@@ -82,7 +82,11 @@ void main() {
 
     await tester.tap(find.byTooltip('الفهرس'));
     await tester.pumpAndSettle();
-    expect(find.text('سورة البقرة'), findsOneWidget);
+    // Not the search: the whole list, at the surah just opened.
+    expect(find.text('السور'), findsOneWidget);
+    expect(find.text('سورة الإسراء').hitTestable(), findsOneWidget);
+    expect(find.text('سورة الكهف').hitTestable(), findsOneWidget);
+    expect(find.text('سورة مريم').hitTestable(), findsOneWidget);
   });
 
   for (final (theme, icons) in const [

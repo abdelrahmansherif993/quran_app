@@ -210,5 +210,33 @@ void main() {
     expect((reader.verse.surah, reader.verse.verse), (113, 1));
     await tester.pump(const Duration(seconds: 1));
     await shot(tester, '19_large_text_al_falaq');
+
+    // Search for a word, the way people type it, and open its verse.
+    container
+        .read(settingsViewModelProvider.notifier)
+        .setReadingMode(ReadingMode.mushaf);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('بحث'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'الحي القيوم');
+    await tester.pumpAndSettle();
+    await shot(tester, '20_search_word');
+    await tester.tap(find.textContaining('الآية ٢٥٥').first);
+    await tester.pumpAndSettle();
+    expect(container.read(readerViewModelProvider).currentPage, 42);
+    await tester.pump(const Duration(seconds: 1)); // the keyboard closes
+    await shot(tester, '21_search_opened');
+
+    // The page number goes to any page.
+    await tester.tap(find.byTooltip('الذهاب إلى صفحة'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '604');
+    await tester.pumpAndSettle();
+    await shot(tester, '22_go_to_page');
+    await tester.ensureVisible(find.text('اذهب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اذهب'));
+    await tester.pumpAndSettle();
+    expect(container.read(readerViewModelProvider).currentPage, 604);
   });
 }

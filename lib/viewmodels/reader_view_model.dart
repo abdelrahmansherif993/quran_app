@@ -88,8 +88,8 @@ class ReaderViewModel extends Notifier<ReaderState> {
       currentPage: page,
       verse: verse,
       jumps: state.jumps,
-      selectedVerse: state.selectedVerse,
-      selectedWord: state.selectedWord,
+      selectedVerse: pageChanged ? null : state.selectedVerse,
+      selectedWord: pageChanged ? null : state.selectedWord,
     );
     _save(pageChanged: pageChanged);
   }
@@ -105,11 +105,18 @@ class ReaderViewModel extends Notifier<ReaderState> {
   void goToSurah(int surahNumber) =>
       _open(VerseRef(surahNumber.clamp(1, AppConstants.totalSurahs), 1));
 
-  void _open(VerseRef verse) {
+  /// Opens the page of [verse] and marks it, or only its [word], until the
+  /// reader turns the page.
+  void goToVerse(VerseRef verse, {int? word}) =>
+      _open(verse, word: word, mark: true);
+
+  void _open(VerseRef verse, {int? word, bool mark = false}) {
     state = ReaderState(
       currentPage: ref.read(quranRepositoryProvider).pageOf(verse),
       verse: verse,
       jumps: state.jumps + 1,
+      selectedVerse: mark && word == null ? verse : null,
+      selectedWord: mark && word != null ? WordRef(verse, word) : null,
     );
     _save(pageChanged: true);
   }

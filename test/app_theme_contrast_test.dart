@@ -48,8 +48,15 @@ void main() {
       await open(find.byTooltip('الإعدادات'));
       await check('settings');
       await back();
+      await open(find.byTooltip('الذهاب إلى صفحة'));
+      await check('go to page');
+      await back();
       await open(find.byTooltip('الفهرس'));
       await check('surahs');
+      await tester.enterText(find.byType(TextField), 'نور');
+      await tester.pumpAndSettle();
+      await check('search', taps: false);
+      await open(find.byTooltip('مسح البحث'));
       await open(find.text('الأجزاء'));
       await check('juz');
       await open(find.text('العلامات'));

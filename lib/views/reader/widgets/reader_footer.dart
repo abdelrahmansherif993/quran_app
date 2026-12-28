@@ -3,18 +3,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic_utils.dart';
 
-/// Bottom strip: surah name(s) on the page and the juz.
+/// Bottom strip: surah name(s) on the page, search, and the juz.
 class ReaderFooter extends StatelessWidget {
   const ReaderFooter({
     super.key,
     required this.title,
     required this.juz,
     required this.onTitleTap,
+    required this.onSearch,
   });
 
   final String title;
   final int juz;
   final VoidCallback onTitleTap;
+  final VoidCallback onSearch;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -27,7 +29,17 @@ class ReaderFooter extends StatelessWidget {
             child: _Chip(label: title, onTap: onTitleTap),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: 'بحث',
+          icon: Icon(
+            Icons.search_rounded,
+            size: MediaQuery.textScalerOf(context).scale(26),
+          ),
+          color: context.palette.text,
+          onPressed: onSearch,
+        ),
+        const SizedBox(width: 8),
         _Chip(
           label: 'الجزء ${ArabicUtils.toArabicDigits(juz)}',
           onTap: onTitleTap,

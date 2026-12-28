@@ -8,6 +8,7 @@ import '../data/datasources/preferences_datasource.dart';
 import '../data/repositories/bookmarks_repository.dart';
 import '../data/repositories/quran_repository.dart';
 import '../data/repositories/settings_repository.dart';
+import '../data/repositories/verse_search_repository.dart';
 import '../data/repositories/word_info_repository.dart';
 import '../data/repositories/wird_repository.dart';
 
@@ -22,6 +23,10 @@ final preferencesDataSourceProvider = Provider<PreferencesDataSource>(
 
 final quranRepositoryProvider = Provider<QuranRepository>(
   (ref) => QuranRepository(),
+);
+
+final verseSearchRepositoryProvider = Provider<VerseSearchRepository>(
+  (ref) => VerseSearchRepository(ref.watch(quranRepositoryProvider)),
 );
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

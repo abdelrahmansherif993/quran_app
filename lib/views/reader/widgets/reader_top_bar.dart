@@ -7,7 +7,8 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/utils/arabic_utils.dart';
 import '../../../viewmodels/bookmarks_view_model.dart';
 
-/// Floating controls above the page: index, bookmark, page number, settings.
+/// Floating controls above the page: index, bookmark, page number (tap it to go to
+/// another page), settings.
 class ReaderTopBar extends ConsumerWidget {
   const ReaderTopBar({
     super.key,
@@ -15,12 +16,14 @@ class ReaderTopBar extends ConsumerWidget {
     required this.onOpenIndex,
     required this.onOpenSettings,
     required this.onOpenWird,
+    required this.onPageTap,
   });
 
   final int page;
   final VoidCallback onOpenIndex;
   final VoidCallback onOpenSettings;
   final VoidCallback onOpenWird;
+  final VoidCallback onPageTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -66,28 +69,39 @@ class ReaderTopBar extends ConsumerWidget {
             child: Center(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 22,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
+                child: Tooltip(
+                  message: 'الذهاب إلى صفحة',
+                  child: Material(
                     color: palette.isHighContrast
                         ? palette.background
                         : palette.chromeBorder.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(14),
-                    border: palette.isHighContrast
-                        ? Border.all(color: palette.text, width: 2)
-                        : null,
-                  ),
-                  child: Text(
-                    ArabicUtils.toArabicDigits(page),
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: palette.isHighContrast
-                          ? palette.text
-                          : palette.muted,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: palette.isHighContrast
+                          ? BorderSide(color: palette.text, width: 2)
+                          : BorderSide.none,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: onPageTap,
+                      child: Container(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            ArabicUtils.toArabicDigits(page),
+                            style: TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: palette.isHighContrast
+                                  ? palette.text
+                                  : palette.muted,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
