@@ -36,8 +36,10 @@ print((x1 + x2) // 2, (y1 + y2) // 2)")
   adb shell input tap $bounds
 }
 
-# flutter drive removes the app when it ends: put the debug build back and
-# run it once, so the widget gets the app's page.
+# flutter drive leaves its own build behind, which runs the app test again on
+# every launch: install the real app, and run it once so the widget gets its page.
+adb uninstall "$PKG" >/dev/null 2>&1 || true
+flutter build apk --debug
 adb install -r build/app/outputs/flutter-apk/app-debug.apk
 adb shell am start -W -n "$PKG/.MainActivity"
 sleep 8
@@ -62,5 +64,12 @@ shot 03_widget_next_page
 PAGE=$(prefs | sed -n 's/.*name="page" value="\([0-9]*\)".*/\1/p')
 echo "widget page: $PAGE"
 adb shell am start -W -n "$PKG/.MainActivity"
-sleep 6
+app_page() {
+  adb shell run-as "$PKG" cat shared_prefs/FlutterSharedPreferences.xml |
+    sed -n 's/.*name="flutter.reader.lastPage" value="\([0-9]*\)".*/\1/p'
+}
+for _ in $(seq 20); do [ "$(app_page)" = "$PAGE" ] && break; sleep 2; done
+sleep 4
 shot 04_app_opened
+echo "app page: $(app_page)"
+[ "$PAGE" -gt 1 ] && [ "$(app_page)" = "$PAGE" ] || { echo "::error::the app did not open at the widget's page $PAGE"; exit 1; }
