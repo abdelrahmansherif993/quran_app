@@ -9,27 +9,30 @@ import '../models/verse_ref.dart';
 /// package (official King Fahd Complex QCF font, Madani 604-page layout).
 class QuranRepository {
   QuranRepository() {
-    _keepLettersInOrder();
+    _repairMushafText();
   }
 
-  static bool _inOrder = false;
+  static bool _repaired = false;
 
-  /// Words of the mushaf font start with a right-to-left mark. One word in
-  /// the Complex's data lacks it, "كُلَّۢا" in Al-A'raf 46, and was drawn
-  /// inside the word before it ("يَعۡرِفُونَ"). Adds the missing mark to the
-  /// library's text, before anything is drawn from it.
-  static void _keepLettersInOrder() {
-    if (_inOrder) return;
-    _inOrder = true;
+  /// Repairs two slips of typing in the Complex's data, in the library's text
+  /// and before anything is drawn from it. No letter or sign is changed.
+  static void _repairMushafText() {
+    if (_repaired) return;
+    _repaired = true;
+    // Words of the mushaf font start with a right-to-left mark. One word lacks
+    // it, "كُلَّۢا" in Al-A'raf 46, and was drawn inside the word before it
+    // ("يَعۡرِفُونَ").
     final bare = RegExp('(?<=^|\\s)[\uE000-\uF8FF]');
+    // The space goes before the verse number. In three verses (12:11, 41:47,
+    // 41:51) it is after it, and the library took the number for a word: drawn
+    // in the text color, and nothing happened when it was tapped.
+    final numberThenSpace = RegExp(' ?(\u200F?[\uE000-\uF8FF])\u00A0(\n?)\$');
     for (final verse in qcf.quran.cast<Map<String, Object>>()) {
       final text = verse['aya_text_othmanic']! as String;
-      if (bare.hasMatch(text)) {
-        verse['aya_text_othmanic'] = text.replaceAllMapped(
-          bare,
-          (m) => '\u200F${m[0]}',
-        );
-      }
+      if (!bare.hasMatch(text) && !numberThenSpace.hasMatch(text)) continue;
+      verse['aya_text_othmanic'] = text
+          .replaceAllMapped(bare, (m) => '\u200F${m[0]}')
+          .replaceFirstMapped(numberThenSpace, (m) => '\u00A0${m[1]}${m[2]}');
     }
   }
 
