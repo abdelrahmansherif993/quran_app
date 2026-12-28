@@ -202,8 +202,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'سورة الفلق');
     await tester.pumpAndSettle();
-    // The first match is the search box itself.
-    await tester.tap(find.text('سورة الفلق').last);
+    // The surah in the list, not the same words in the search box.
+    await tester.tap(find.widgetWithText(ListTile, 'سورة الفلق'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsNothing);
     final reader = container.read(readerViewModelProvider);
