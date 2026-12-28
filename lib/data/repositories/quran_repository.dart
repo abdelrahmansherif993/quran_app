@@ -105,19 +105,24 @@ class QuranRepository {
   /// rub el hizb sign (۞), which are marks on the page and not words of the
   /// verse, so they are dropped here.
   ///
-  /// This is the text for other apps and the home screen widget, which draw it
-  /// with the phone's own font. The library writes three tanween signs with
-  /// letters that only the King Fahd Complex fonts draw as tanween (elsewhere
-  /// "هُدٗى" gets an inverted damma), so they become the standard ones.
+  /// This is the text for other apps, which draw it with the phone's own font.
+  /// The library writes three tanween signs with letters that only the King
+  /// Fahd Complex fonts draw as tanween (elsewhere "هُدٗى" gets an inverted
+  /// damma), so they become the standard ones.
   /// Inside the app, draw a verse with [glyphText] instead.
-  String verseText(VerseRef ref) {
+  String verseText(VerseRef ref) =>
+      uthmanicText(ref)
+          .replaceAll('\u0657', '\u064B')
+          .replaceAll('\u065E', '\u064C')
+          .replaceAll('\u0656', '\u064D');
+
+  /// [verseText] for the King Fahd Complex font, which the home screen widget
+  /// uses: it keeps the mushaf's two shapes of each tanween apart.
+  String uthmanicText(VerseRef ref) {
     final text = qcf
         .getVerse(ref.surah, ref.verse)
         .replaceAll(_layoutMarks, ' ')
         .replaceAll(_trailingNumber, '')
-        .replaceAll('\u0657', '\u064B')
-        .replaceAll('\u065E', '\u064C')
-        .replaceAll('\u0656', '\u064D')
         // "كَلَّا" is written with a stretched kaf in 33 verses.
         .replaceAll('\u0643\u0640\u064E', '\u0643\u064E')
         .trim();

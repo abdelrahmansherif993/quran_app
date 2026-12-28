@@ -105,8 +105,14 @@ enum MushafPages {
   }
 
   /// The font draws verse numbers as ornaments, so they need no brackets.
+  /// Other fonts need the standard signs for three tanweens.
   static func display(_ text: String) -> String {
-    guard fontName != nil else { return text }
+    guard fontName != nil else {
+      return text
+        .replacingOccurrences(of: "\u{0657}", with: "\u{064B}", options: .literal)
+        .replacingOccurrences(of: "\u{065E}", with: "\u{064C}", options: .literal)
+        .replacingOccurrences(of: "\u{0656}", with: "\u{064D}", options: .literal)
+    }
     return text.filter { $0 != "\u{FD3E}" && $0 != "\u{FD3F}" }
   }
 

@@ -36,10 +36,11 @@ class WidgetPreviewActivity : Activity() {
 
     private fun show() {
         frame.removeAllViews()
-        val size = (360 * resources.displayMetrics.density).toInt()
+        val density = resources.displayMetrics.density
+        val width = (resources.displayMetrics.widthPixels / density).toInt() - 48
         frame.addView(
-            MushafWidgetProvider.views(this).apply(this, frame),
-            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, size),
+            MushafWidgetProvider.views(this, width, 360).apply(this, frame),
+            FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, (360 * density).toInt()),
         )
     }
 }

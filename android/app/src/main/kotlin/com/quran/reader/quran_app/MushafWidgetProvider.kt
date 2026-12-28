@@ -6,9 +6,18 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.Layout
+import android.text.StaticLayout
+import android.text.TextPaint
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
+import kotlin.math.ceil
+import kotlin.math.sqrt
 
 /**
  * Home screen widget: reads the Quran from the last page, one screen (part)
@@ -21,8 +30,13 @@ import org.json.JSONObject
 class MushafWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        for (id in ids) manager.updateAppWidget(id, views(context))
+        for (id in ids) show(context, manager, id)
     }
+
+    /** The widget was resized: its text is drawn again to fit. */
+    override fun onAppWidgetOptionsChanged(
+        context: Context, manager: AppWidgetManager, id: Int, options: Bundle,
+    ) = show(context, manager, id)
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -85,10 +99,27 @@ class MushafWidgetProvider : AppWidgetProvider() {
         fun refreshAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
             val ids = manager.getAppWidgetIds(ComponentName(context, MushafWidgetProvider::class.java))
-            for (id in ids) manager.updateAppWidget(id, views(context))
+            for (id in ids) show(context, manager, id)
         }
 
-        internal fun views(context: Context): RemoteViews {
+        private fun show(context: Context, manager: AppWidgetManager, id: Int) {
+            val options = manager.getAppWidgetOptions(id)
+            fun size(key: String) = options.getInt(key).takeIf { it > 0 } ?: 250
+            val portrait = views(
+                context,
+                size(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH),
+                size(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT),
+            )
+            val landscape = views(
+                context,
+                size(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH),
+                size(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT),
+            )
+            manager.updateAppWidget(id, RemoteViews(landscape, portrait))
+        }
+
+        /** The widget at [width] x [height] dp. */
+        internal fun views(context: Context, width: Int, height: Int): RemoteViews {
             val page = currentPage(context)
             val data = MushafPages.page(context, page)
             val partIndex = prefs(context).getInt(KEY_PART, 0).coerceIn(0, data.parts.size - 1)
@@ -106,8 +137,15 @@ class MushafWidgetProvider : AppWidgetProvider() {
             } else {
                 views.setViewVisibility(R.id.widget_surah, View.GONE)
             }
-            views.setViewVisibility(R.id.widget_basmala, if (part.basmala) View.VISIBLE else View.GONE)
-            views.setTextViewText(R.id.widget_text, part.text)
+            // What the layout leaves for the text (an estimate: the image is
+            // scaled down if it turns out too tall, never cut).
+            val fontScale = context.resources.configuration.fontScale
+            val labels = (if (part.header != null) 78 else 46) * fontScale
+            views.setImageViewBitmap(
+                R.id.widget_text,
+                MushafText.draw(context, part, width - 24, (height - 84 - labels).toInt()),
+            )
+            views.setContentDescription(R.id.widget_text, MushafText.standard(part.text))
 
             val atStart = page == 1 && partIndex == 0
             val atEnd = page == MushafPages.TOTAL && partIndex == data.parts.size - 1
@@ -136,6 +174,69 @@ class MushafWidgetProvider : AppWidgetProvider() {
 
         private fun arabic(n: Int): String =
             n.toString().map { if (it in '0'..'9') '٠' + (it - '0') else it }.joinToString("")
+    }
+}
+
+/**
+ * Draws the widget's Quran text with the King Fahd Complex font that comes with
+ * the app. Android does not let a widget's own text use an app's font, and the
+ * phones' fonts place the marks of the Quran text differently, or wrongly.
+ */
+private object MushafText {
+    private const val FONT = "flutter_assets/packages/qcf_quran_lite/assets/fonts/uthmanic_hafs.ttf"
+    private const val BASMALA = "بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ"
+    private const val COLOR = 0xFF111111.toInt()
+    private const val MAX_SIZE = 26f
+    private const val MIN_SIZE = 12f
+
+    private var font: Typeface? = null
+
+    private fun font(context: Context): Typeface? = font
+        ?: runCatching { Typeface.createFromAsset(context.assets, FONT) }.getOrNull()?.also { font = it }
+
+    /** For other fonts and screen readers: three tanweens as the standard signs. */
+    fun standard(text: String): String =
+        text.replace('\u0657', '\u064B').replace('\u065E', '\u064C').replace('\u0656', '\u064D')
+
+    /** [part] in the biggest letters that fit in [width] x [height] dp. */
+    fun draw(context: Context, part: MushafPages.Part, width: Int, height: Int): Bitmap {
+        val metrics = context.resources.displayMetrics
+        val screen = metrics.widthPixels.toFloat() * metrics.heightPixels
+        // Android refuses a widget whose images (two: one for each way of
+        // holding the phone) are together bigger than 1.5 screens.
+        val wanted = metrics.density * metrics.density * width * height
+        val density = metrics.density * sqrt((0.6f * screen / wanted).coerceAtMost(1f))
+
+        val mushaf = font(context)
+        val body = if (part.basmala) "$BASMALA\n${part.text}" else part.text
+        // The font draws verse numbers as ornaments, so they need no brackets.
+        val text = if (mushaf == null) standard(body) else body.filter { it != '\uFD3E' && it != '\uFD3F' }
+
+        val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG)
+        paint.typeface = mushaf ?: Typeface.DEFAULT
+        paint.color = COLOR
+        // Marks can reach a little outside their line.
+        val margin = ceil(4 * density).toInt()
+        val lineWidth = (width * density).toInt().coerceAtLeast(1)
+        val fontScale = context.resources.configuration.fontScale
+        var size = MAX_SIZE * fontScale
+        var layout: StaticLayout
+        do {
+            paint.textSize = size * density
+            layout = StaticLayout.Builder
+                .obtain(text, 0, text.length, paint, (lineWidth - 2 * margin).coerceAtLeast(1))
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setLineSpacing(0f, 1.1f)
+                .setIncludePad(true)
+                .build()
+            size -= 0.5f
+        } while (layout.height + 2 * margin > height * density && size >= MIN_SIZE)
+
+        val image = Bitmap.createBitmap(lineWidth, layout.height + 2 * margin, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(image)
+        canvas.translate(margin.toFloat(), margin.toFloat())
+        layout.draw(canvas)
+        return image
     }
 }
 

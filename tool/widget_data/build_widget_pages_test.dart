@@ -6,6 +6,7 @@
 // One line per mushaf page (line 1 = page 1):
 //   {"t": "سورة البقرة", "j": 1, "p": [part, ...]}
 // A part is one screen of the widget: {"h": "سورة البقرة", "b": 1, "x": "..."}
+// "x" is for the King Fahd Complex font (see QuranRepository.uthmanicText).
 // "h" (a surah starts here) and "b" (show the basmala) are optional.
 import 'dart:convert';
 import 'dart:io';
@@ -24,8 +25,9 @@ String _ar(int n) =>
 
 final _quran = QuranRepository();
 
+// A no-break space, so a verse number never stands apart from its verse.
 String _verse(int s, int a) =>
-    '${_quran.verseText(VerseRef(s, a))} ﴿${_ar(a)}﴾';
+    '${_quran.uthmanicText(VerseRef(s, a))}\u00A0﴿${_ar(a)}﴾';
 
 void main() {
   test('build widget pages', () {

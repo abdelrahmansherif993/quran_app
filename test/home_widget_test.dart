@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran_app/core/services/home_screen_widget.dart';
+import 'package:quran_app/data/models/verse_ref.dart';
+import 'package:quran_app/data/repositories/quran_repository.dart';
 import 'package:quran_app/providers/core_providers.dart';
 import 'package:quran_app/viewmodels/reader_view_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,15 +78,37 @@ void main() {
   test('the widget text covers every page, in short screens', () {
     final lines = File('assets/widget/pages.jsonl').readAsLinesSync();
     expect(lines.length, 604);
+    final words = StringBuffer();
     for (final line in lines) {
       final page = jsonDecode(line) as Map<String, dynamic>;
       final parts = page['p'] as List;
       expect(parts, isNotEmpty);
       for (final part in parts) {
-        expect((part['x'] as String).length, lessThanOrEqualTo(260));
+        final text = part['x'] as String;
+        expect(text.length, lessThanOrEqualTo(260));
+        // A verse number never stands without the end of its verse.
+        expect(text, isNot(matches(RegExp('(^| )﴿'))));
+        words.write('$text ');
       }
     }
     expect(lines.first, allOf(contains('سورة الفاتحة'), contains('﴿٧﴾')));
     expect(lines.last, contains('سورة الناس'));
+
+    // Every verse, in order, letter for letter, with both shapes of tanween.
+    final quran = QuranRepository();
+    final expected = StringBuffer();
+    for (final surah in quran.surahs) {
+      for (var v = 1; v <= surah.verseCount; v++) {
+        final number = '$v'.replaceAllMapped(
+          RegExp('[0-9]'),
+          (m) => String.fromCharCode(0x0660 + int.parse(m[0]!)),
+        );
+        expected.write(
+          '${quran.uthmanicText(VerseRef(surah.number, v))}\u00A0﴿$number﴾ ',
+        );
+      }
+    }
+    expect(words.toString(), expected.toString());
+    expect('\u0657'.allMatches('$words').length, greaterThan(1000));
   });
 }
