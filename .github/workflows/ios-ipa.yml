@@ -5,20 +5,26 @@ name: iPhone app file (IPA)
 # your own Apple Account when they install it.
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac to use (try another when none is free)
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-14, macos-26]
 
 permissions:
   contents: write
 
 jobs:
   ipa:
-    # The Intel image: arm64 macOS runners (macos-latest) were never free.
+    # Free Macs are scarce: a job that gets none in 15 minutes is cancelled.
     name: IPA (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel]
+        runner: ['${{ inputs.mac }}']
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2

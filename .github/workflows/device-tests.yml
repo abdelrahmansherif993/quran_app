@@ -4,6 +4,12 @@ name: Device tests
 # screenshots of each step as a downloadable artifact.
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Mac to use (try another when none is free)
+        type: choice
+        default: macos-15-intel
+        options: [macos-15-intel, macos-15, macos-14, macos-26]
 
 # Lets each job push its screenshots to a screenshots-<platform> branch.
 permissions:
@@ -24,15 +30,14 @@ jobs:
       - run: flutter test
 
   ios:
-    # The Intel image: arm64 macOS runners (macos-latest) were never free, and
-    # their cancelled jobs marked every run as failed.
+    # Free Macs are scarce: a job that gets none in 15 minutes is cancelled.
     name: ${{ matrix.device }} Simulator (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel]
+        runner: ['${{ inputs.mac }}']
         device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
