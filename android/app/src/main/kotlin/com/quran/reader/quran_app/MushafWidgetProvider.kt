@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.text.Layout
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristics
 import android.text.TextPaint
 import android.view.View
 import android.widget.RemoteViews
@@ -209,8 +210,11 @@ private object MushafText {
 
         val mushaf = font(context)
         val body = if (part.basmala) "$BASMALA\n${part.text}" else part.text
-        // The font draws verse numbers as ornaments, so they need no brackets.
-        val text = if (mushaf == null) standard(body) else body.filter { it != '\uFD3E' && it != '\uFD3F' }
+        // The font draws a verse number as one ornament, so it needs no brackets.
+        // They become marks that keep its digits in one order: Android 8 turned
+        // 14 into 41 without them.
+        val text = if (mushaf == null) standard(body) else
+            body.replace('\uFD3F', '\u202E').replace('\uFD3E', '\u202C')
 
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG)
         paint.typeface = mushaf ?: Typeface.DEFAULT
@@ -225,6 +229,7 @@ private object MushafText {
             paint.textSize = size * density
             layout = StaticLayout.Builder
                 .obtain(text, 0, text.length, paint, (lineWidth - 2 * margin).coerceAtLeast(1))
+                .setTextDirection(TextDirectionHeuristics.RTL)
                 .setAlignment(Layout.Alignment.ALIGN_CENTER)
                 .setLineSpacing(0f, 1.1f)
                 .setIncludePad(true)

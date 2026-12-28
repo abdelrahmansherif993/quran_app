@@ -73,3 +73,11 @@ sleep 4
 shot 04_app_opened
 echo "app page: $(app_page)"
 [ "$PAGE" -gt 1 ] && [ "$(app_page)" = "$PAGE" ] || { echo "::error::the app did not open at the widget's page $PAGE"; exit 1; }
+
+# The end of Al-Baqara: a verse number of three digits (286).
+adb shell am force-stop "$PKG"
+adb shell "run-as $PKG sed -i -e 's/name=\"page\" value=\"[0-9]*\"/name=\"page\" value=\"49\"/' -e 's/name=\"part\" value=\"[0-9]*\"/name=\"part\" value=\"5\"/' shared_prefs/MushafWidget.xml"
+adb shell am start -W -n "$PKG/.WidgetPreviewActivity"
+sleep 5
+dismiss_anr
+shot 05_widget_verse_286
