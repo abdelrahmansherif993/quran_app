@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,10 @@ class QuranApp extends ConsumerWidget {
         return MediaQuery(
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
-          child: child!,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: AppTheme.systemBars(themeMode),
+            child: child!,
+          ),
         );
       },
       home: const _HomeWidgetSync(child: ReaderScreen()),

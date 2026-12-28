@@ -142,9 +142,12 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
                 child: OutlinedButton.icon(
                   onPressed: surah > 1 ? () => _openSurah(surah - 1) : null,
                   icon: const Icon(Icons.arrow_back_rounded),
-                  label: const Text(
-                    'السورة السابقة',
-                    style: TextStyle(fontSize: 18),
+                  label: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'السورة السابقة',
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
@@ -158,9 +161,12 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
                       ? () => _openSurah(surah + 1)
                       : null,
                   icon: const Icon(Icons.arrow_forward_rounded),
-                  label: const Text(
-                    'السورة التالية',
-                    style: TextStyle(fontSize: 18),
+                  label: const FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      'السورة التالية',
+                      style: TextStyle(fontSize: 18),
+                    ),
                   ),
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),

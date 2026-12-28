@@ -88,6 +88,10 @@ class SettingsSheet extends ConsumerWidget {
                 child: Text(
                   ref
                       .watch(quranRepositoryProvider)
+                      .glyphText(const VerseRef(1, 2)),
+                  key: const Key('font-size-sample'),
+                  semanticsLabel: ref
+                      .watch(quranRepositoryProvider)
                       .verseText(const VerseRef(1, 2)),
                   textAlign: TextAlign.center,
                   textDirection: TextDirection.rtl,

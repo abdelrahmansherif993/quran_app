@@ -57,7 +57,7 @@ void main() {
           if (a == 1) {
             flush();
             head = {
-              'h': 'سورة ${getSurahNameArabic(s)}',
+              'h': _quran.surah(s).fullName,
               if (s != 1 && s != 9) 'b': 1,
             };
           }
@@ -75,7 +75,7 @@ void main() {
       flush();
 
       final names = [
-        for (final seg in segments) getSurahNameArabic(seg['surah'] as int),
+        for (final seg in segments) _quran.surah(seg['surah'] as int).name,
       ];
       lines.add(
         jsonEncode({

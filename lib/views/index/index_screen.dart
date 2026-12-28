@@ -101,6 +101,24 @@ class _IndexTile extends StatelessWidget {
   }
 }
 
+/// Shown in place of an empty list.
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(32),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: const TextStyle(fontSize: 19, height: 1.6),
+      ),
+    ),
+  );
+}
+
 class _SurahsTab extends ConsumerWidget {
   const _SurahsTab();
 
@@ -123,30 +141,32 @@ class _SurahsTab extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: ListView.separated(
-            itemCount: surahs.length,
-            separatorBuilder: (_, _) => const Divider(height: 1),
-            itemBuilder: (_, i) {
-              final s = surahs[i];
-              return _IndexTile(
-                badge: s.number,
-                title: s.fullName,
-                subtitle:
-                    '${s.revelationLabel} • '
-                    '${ArabicUtils.verses(s.verseCount)}',
-                trailing: Text(
-                  'ص ${ArabicUtils.toArabicDigits(s.startPage)}',
-                  style: const TextStyle(fontSize: 16),
+          child: surahs.isEmpty
+              ? const _Message('لا توجد سورة بهذا الاسم أو الرقم.')
+              : ListView.separated(
+                  itemCount: surahs.length,
+                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  itemBuilder: (_, i) {
+                    final s = surahs[i];
+                    return _IndexTile(
+                      badge: s.number,
+                      title: s.fullName,
+                      subtitle:
+                          '${s.revelationLabel} • '
+                          '${ArabicUtils.verses(s.verseCount)}',
+                      trailing: Text(
+                        'ص ${ArabicUtils.toArabicDigits(s.startPage)}',
+                        style: const TextStyle(fontSize: 16),
+                      ),
+                      onTap: () {
+                        ref
+                            .read(readerViewModelProvider.notifier)
+                            .goToSurah(s.number);
+                        Navigator.of(context).pop();
+                      },
+                    );
+                  },
                 ),
-                onTap: () {
-                  ref
-                      .read(readerViewModelProvider.notifier)
-                      .goToSurah(s.number);
-                  Navigator.of(context).pop();
-                },
-              );
-            },
-          ),
         ),
       ],
     );
@@ -183,15 +203,8 @@ class _BookmarksTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final pages = ref.watch(bookmarksViewModelProvider);
     if (pages.isEmpty) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(32),
-          child: Text(
-            'لا توجد علامات بعد.\nاضغط على زر العلامة أعلى الصفحة لحفظها.',
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 19, height: 1.6),
-          ),
-        ),
+      return const _Message(
+        'لا توجد علامات بعد.\nاضغط على زر العلامة أعلى الصفحة لحفظها.',
       );
     }
     return ListView.separated(

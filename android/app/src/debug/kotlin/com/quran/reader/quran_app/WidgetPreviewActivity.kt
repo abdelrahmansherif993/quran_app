@@ -3,6 +3,7 @@ package com.quran.reader.quran_app
 import android.app.Activity
 import android.content.SharedPreferences
 import android.os.Bundle
+import android.view.Window
 import android.widget.FrameLayout
 
 /**
@@ -19,6 +20,8 @@ class WidgetPreviewActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 15 draws the title bar over the content.
+        requestWindowFeature(Window.FEATURE_NO_TITLE)
         val pad = (24 * resources.displayMetrics.density).toInt()
         frame = FrameLayout(this).apply { setPadding(pad, pad * 3, pad, pad * 3) }
         setContentView(frame)

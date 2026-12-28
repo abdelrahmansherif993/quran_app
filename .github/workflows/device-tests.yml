@@ -24,15 +24,15 @@ jobs:
       - run: flutter test
 
   ios:
-    # arm64 macOS runners are often short on capacity, so the Intel image
-    # runs too: whichever gets a machine gives a result.
+    # The Intel image: arm64 macOS runners (macos-latest) were never free, and
+    # their cancelled jobs marked every run as failed.
     name: ${{ matrix.device }} Simulator (${{ matrix.runner }})
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-latest, macos-15-intel]
+        runner: [macos-15-intel]
         device: [iPhone, iPad]
     steps:
       - uses: actions/checkout@v4
@@ -123,11 +123,12 @@ jobs:
         run: |
           flutter build apk --release
           flutter build apk --release --split-per-abi
+          flutter build appbundle --release
           AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
           mkdir -p screenshots
           {
             echo "== Sizes (MB) =="
-            for f in build/app/outputs/flutter-apk/*-release.apk; do
+            for f in build/app/outputs/flutter-apk/*-release.apk build/app/outputs/bundle/release/*.aab; do
               printf '%s  %s\n' "$(du -m "$f" | cut -f1)" "$(basename "$f")"
             done
             echo
