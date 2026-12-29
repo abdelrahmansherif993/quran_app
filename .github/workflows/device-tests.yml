@@ -146,6 +146,25 @@ jobs:
             echo "::error::The release APK asks for the INTERNET permission"
             exit 1
           fi
+      - name: Push the APKs to the android-apk branch
+        if: matrix.api == 34
+        run: |
+          mkdir -p apk && cd apk
+          # Most phones take the first one; the second is for old 32-bit phones.
+          cp ../build/app/outputs/flutter-apk/app-arm64-v8a-release.apk MushafAlBirr.apk
+          cp ../build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk MushafAlBirr-old-phones.apk
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | tail -1)
+          {
+            echo "commit: ${{ github.sha }}"
+            for f in *.apk; do
+              echo "$f: $("$AAPT" dump badging "$f" | head -1), sha256 $(sha256sum "$f" | cut -d' ' -f1)"
+            done
+          } | tee apk_report.txt
+          git init -q -b android-apk
+          git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -q -m "APKs for ${{ github.sha }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" android-apk
       - name: Push screenshots to the screenshots-android-${{ matrix.api }} branch
         if: always()
         run: |
