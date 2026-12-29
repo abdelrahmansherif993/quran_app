@@ -19,34 +19,47 @@ class ReaderFooter extends StatelessWidget {
   final VoidCallback onSearch;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-    child: Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: _Chip(label: title, onTap: onTitleTap),
+  Widget build(BuildContext context) {
+    // A small phone with very large text: names on two lines stay readable,
+    // where one line would have to shrink a lot.
+    final narrow =
+        MediaQuery.textScalerOf(context).scale(390) /
+            MediaQuery.sizeOf(context).width >
+        1.5;
+    String fit(String label) => !narrow
+        ? label
+        : label.contains(' • ')
+        ? label.replaceFirst(' • ', ' •\n')
+        : label.replaceFirst(' ', '\n');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _Chip(label: fit(title), onTap: onTitleTap),
+            ),
           ),
-        ),
-        const SizedBox(width: 8),
-        IconButton.outlined(
-          tooltip: 'بحث',
-          icon: Icon(
-            Icons.search_rounded,
-            size: MediaQuery.textScalerOf(context).scale(26),
+          const SizedBox(width: 8),
+          IconButton.outlined(
+            tooltip: 'بحث',
+            icon: Icon(
+              Icons.search_rounded,
+              size: MediaQuery.textScalerOf(context).scale(26),
+            ),
+            color: context.palette.text,
+            onPressed: onSearch,
           ),
-          color: context.palette.text,
-          onPressed: onSearch,
-        ),
-        const SizedBox(width: 8),
-        _Chip(
-          label: 'الجزء ${ArabicUtils.toArabicDigits(juz)}',
-          onTap: onTitleTap,
-        ),
-      ],
-    ),
-  );
+          const SizedBox(width: 8),
+          _Chip(
+            label: fit('الجزء ${ArabicUtils.toArabicDigits(juz)}'),
+            onTap: onTitleTap,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _Chip extends StatelessWidget {
@@ -75,7 +88,7 @@ class _Chip extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               label,
-              maxLines: 1,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w600,

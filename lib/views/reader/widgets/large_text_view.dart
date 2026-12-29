@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qcf_quran_lite/qcf_quran_lite.dart';
+// ignore: implementation_imports
+import 'package:qcf_quran_lite/src/widgets/bsmallah_widget.dart';
+// ignore: implementation_imports
+import 'package:qcf_quran_lite/src/widgets/surah_header_widget.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import '../../../core/constants.dart';
@@ -11,6 +15,12 @@ import '../../../viewmodels/reader_view_model.dart';
 import '../../../viewmodels/settings_view_model.dart';
 import 'library_theme.dart';
 import 'word_finder.dart';
+
+/// The library's own look for a marked verse.
+const _marked = AyahHighlightStyle(
+  opacity: 0.3,
+  borderRadius: BorderRadius.all(Radius.circular(10)),
+);
 
 /// One surah as a scrolling list with an adjustable text size
 /// (rendered by qcf_quran_lite's QuranSurahListView).
@@ -83,9 +93,10 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
     final palette = context.palette;
     final settings = ref.watch(settingsViewModelProvider);
     final selected = ref.watch(
-      readerViewModelProvider.select(
-        (s) => s.selectedWord?.verse ?? s.selectedVerse,
-      ),
+      readerViewModelProvider.select((s) => s.selectedVerse),
+    );
+    final selectedWord = ref.watch(
+      readerViewModelProvider.select((s) => s.selectedWord),
     );
     final surah = _start.surah;
 
@@ -119,6 +130,48 @@ class _LargeTextViewState extends ConsumerState<LargeTextView> {
                     color: palette.accent,
                   ),
               ],
+              wordHighlights: [
+                if (selectedWord != null)
+                  WordHighlight(
+                    surah: selectedWord.verse.surah,
+                    verseNumber: selectedWord.verse.verse,
+                    wordIndex: selectedWord.index,
+                    backgroundColor: palette.highlight,
+                    textColor: palette.accent,
+                  ),
+              ],
+              // Drawn as the library does, and said by the phone's screen
+              // reader: the mushaf font's signs have no sound.
+              surahHeaderBuilder: (_, s) => Semantics(
+                header: true,
+                label: ref.read(quranRepositoryProvider).surah(s).fullName,
+                excludeSemantics: true,
+                child: SurahHeaderWidget(suraNumber: s),
+              ),
+              basmallahBuilder: (_, s) => Semantics(
+                label: 'بسم الله الرحمن الرحيم',
+                excludeSemantics: true,
+                child: BasmallahWidget(s),
+              ),
+              ayahBuilder: (_, s, v, _, ayah, marked, color) => Semantics(
+                label: ref
+                    .read(quranRepositoryProvider)
+                    .spokenVerse(VerseRef(s, v)),
+                excludeSemantics: true,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: _marked.decorationFor(marked ? color : null),
+                  child: ayah,
+                ),
+              ),
               onLongPress: (s, v, details) {
                 final verse = VerseRef(s, v);
                 widget.onPress(

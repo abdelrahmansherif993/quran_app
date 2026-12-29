@@ -5,6 +5,7 @@ import 'package:qcf_quran_lite/qcf_quran_lite.dart';
 import '../../../core/constants.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/theme/reader_palette.dart';
+import '../../../core/utils/arabic_utils.dart';
 import '../../../data/models/reader_settings.dart';
 import '../../../data/models/verse_ref.dart';
 import '../../../providers/core_providers.dart';
@@ -65,6 +66,8 @@ class SettingsSheet extends ConsumerWidget {
                       value: settings.fontSize,
                       min: AppConstants.minFontSize,
                       max: AppConstants.maxFontSize,
+                      semanticFormatterCallback: (v) =>
+                          'حجم الخط ${ArabicUtils.toArabicDigits(v.round())}',
                       onChanged: vm.setFontSize,
                     ),
                   ),
@@ -165,11 +168,14 @@ class _BigButton extends StatelessWidget {
     children: [
       IconButton.filledTonal(
         iconSize: 32,
+        tooltip: label, // its name for the screen reader
         padding: const EdgeInsets.all(12),
         onPressed: onTap,
         icon: Icon(icon),
       ),
-      Text(label, style: const TextStyle(fontSize: 16)),
+      ExcludeSemantics(
+        child: Text(label, style: const TextStyle(fontSize: 16)),
+      ),
     ],
   );
 }

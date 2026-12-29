@@ -85,6 +85,19 @@ class QuranRepository {
     return VerseRef(first['surah'] as int, first['start'] as int);
   }
 
+  /// Every verse printed on [page], in order.
+  List<VerseRef> versesOnPage(int page) => [
+    for (final segment in qcf.getPageData(page).cast<Map>())
+      for (var v = segment['start'] as int; v <= (segment['end'] as int); v++)
+        VerseRef(segment['surah'] as int, v),
+  ];
+
+  /// What a screen reader says for a verse, with the surah's name before its
+  /// first verse.
+  String spokenVerse(VerseRef ref) =>
+      '${ref.verse == 1 ? '${surah(ref.surah).fullName}. ' : ''}'
+      '${verseText(ref)}. الآية ${ArabicUtils.toArabicDigits(ref.verse)}';
+
   /// Surahs that have verses on [page], in order.
   List<SurahInfo> surahsOnPage(int page) => [
     for (final segment in qcf.getPageData(page))

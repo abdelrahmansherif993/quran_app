@@ -100,7 +100,7 @@ class _GoToPageSheetState extends ConsumerState<GoToPageSheet> {
               page == null
                   ? 'اكتب رقمًا من ١ إلى ٦٠٤'
                   : '${quran.pageTitle(page)} • '
-                        'الجزء ${ArabicUtils.toArabicDigits(quran.juzOfPage(page))}',
+                        'الجزء\u00A0${ArabicUtils.toArabicDigits(quran.juzOfPage(page))}',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 19, color: palette.text),
             ),

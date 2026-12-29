@@ -90,16 +90,22 @@ class _IndexScreenState extends ConsumerState<IndexScreen> {
           ),
           bottom: searching
               ? null
-              : const TabBar(
-                  labelStyle: TextStyle(
+              : TabBar(
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  labelStyle: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w700,
                   ),
-                  unselectedLabelStyle: TextStyle(fontSize: 18),
+                  unselectedLabelStyle: const TextStyle(fontSize: 18),
                   tabs: [
-                    Tab(text: 'السور'),
-                    Tab(text: 'الأجزاء'),
-                    Tab(text: 'العلامات'),
+                    // Shrink to fit a small phone with very large text.
+                    for (final name in const ['السور', 'الأجزاء', 'العلامات'])
+                      Tab(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(name),
+                        ),
+                      ),
                   ],
                 ),
         ),

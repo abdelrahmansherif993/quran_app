@@ -9,6 +9,7 @@ import '../../../data/models/verse_ref.dart';
 import '../../../providers/core_providers.dart';
 import '../../../viewmodels/reader_view_model.dart';
 import 'library_theme.dart';
+import 'spoken_page.dart';
 import 'word_finder.dart';
 
 /// The surah's title. At-Tawba has no basmala, so the library gives its title
@@ -79,63 +80,67 @@ class _MushafViewState extends ConsumerState<MushafView> {
       child: LibraryTheme(
         isDark: isDark,
         textColor: palette.text,
-        child: QuranPageView(
-          pageController: _controller,
-          // Two pages side by side only where neither is squeezed: a big
-          // tablet on its side. Otherwise one page, as wide as the screen.
-          enableTwoPageLayout: twoPages,
-          twoPageMinWidth: 1000,
-          isDarkMode: isDark,
-          // High contrast: heavier Quran text (white on black).
-          ayahStyle: palette.isHighContrast
-              ? QuranTextStyles.hafsStyle(
-                  fontSize: 23.55,
-                  color: palette.text,
-                ).copyWith(fontWeight: FontWeight.w700)
-              : null,
-          pageBackgroundColor: palette.background,
-          // The library lists the verses of a printed line last to first and
-          // counts on them being laid out left to right. Under the page view's
-          // right-to-left direction Flutter reverses them again, which would
-          // put verse 4 before verse 3. The words inside each verse, and the
-          // swiping, keep their own right-to-left direction.
-          // Checked for all 604 pages in test/mushaf_order_test.dart.
-          pageBackgroundBuilder: (_, page) =>
-              Directionality(textDirection: TextDirection.ltr, child: page),
-          surahHeaderBuilder: (_, surah) => _surahTitle(surah),
-          highlights: [
-            if (selected != null)
-              HighlightVerse(
-                surah: selected.surah,
-                verseNumber: selected.verse,
-                page: repo.pageOf(selected),
-                color: palette.accent,
-              ),
-          ],
-          wordHighlights: [
-            if (selectedWord != null)
-              WordHighlight(
-                surah: selectedWord.verse.surah,
-                verseNumber: selectedWord.verse.verse,
-                wordIndex: selectedWord.index,
-                backgroundColor: palette.highlight,
-                textColor: palette.accent,
-              ),
-          ],
-          onPageChanged: (page) =>
-              ref.read(readerViewModelProvider.notifier).onPageChanged(page),
-          onLongPressStart: (s, v, details) {
-            final verse = VerseRef(s, v);
-            widget.onPress(
-              verse,
-              wordIndexAt(
-                context,
-                details.globalPosition,
-                repo.glyphWords(verse),
-              ),
-            );
-          },
-          onAyahNumberTap: (s, v) => widget.onPress(VerseRef(s, v), null),
+        child: SpokenPage(
+          twoPages: twoPages && size.width >= 1000,
+          onVerse: (verse) => widget.onPress(verse, null),
+          child: QuranPageView(
+            pageController: _controller,
+            // Two pages side by side only where neither is squeezed: a big
+            // tablet on its side. Otherwise one page, as wide as the screen.
+            enableTwoPageLayout: twoPages,
+            twoPageMinWidth: 1000,
+            isDarkMode: isDark,
+            // High contrast: heavier Quran text (white on black).
+            ayahStyle: palette.isHighContrast
+                ? QuranTextStyles.hafsStyle(
+                    fontSize: 23.55,
+                    color: palette.text,
+                  ).copyWith(fontWeight: FontWeight.w700)
+                : null,
+            pageBackgroundColor: palette.background,
+            // The library lists the verses of a printed line last to first and
+            // counts on them being laid out left to right. Under the page view's
+            // right-to-left direction Flutter reverses them again, which would
+            // put verse 4 before verse 3. The words inside each verse, and the
+            // swiping, keep their own right-to-left direction.
+            // Checked for all 604 pages in test/mushaf_order_test.dart.
+            pageBackgroundBuilder: (_, page) =>
+                Directionality(textDirection: TextDirection.ltr, child: page),
+            surahHeaderBuilder: (_, surah) => _surahTitle(surah),
+            highlights: [
+              if (selected != null)
+                HighlightVerse(
+                  surah: selected.surah,
+                  verseNumber: selected.verse,
+                  page: repo.pageOf(selected),
+                  color: palette.accent,
+                ),
+            ],
+            wordHighlights: [
+              if (selectedWord != null)
+                WordHighlight(
+                  surah: selectedWord.verse.surah,
+                  verseNumber: selectedWord.verse.verse,
+                  wordIndex: selectedWord.index,
+                  backgroundColor: palette.highlight,
+                  textColor: palette.accent,
+                ),
+            ],
+            onPageChanged: (page) =>
+                ref.read(readerViewModelProvider.notifier).onPageChanged(page),
+            onLongPressStart: (s, v, details) {
+              final verse = VerseRef(s, v);
+              widget.onPress(
+                verse,
+                wordIndexAt(
+                  context,
+                  details.globalPosition,
+                  repo.glyphWords(verse),
+                ),
+              );
+            },
+            onAyahNumberTap: (s, v) => widget.onPress(VerseRef(s, v), null),
+          ),
         ),
       ),
     );
