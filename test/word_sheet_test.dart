@@ -79,6 +79,30 @@ void main() {
       );
     });
 
+    test(
+      'only one word has no meaning of its own, and none is a slip',
+      () async {
+        final repo = _words();
+        final quran = QuranRepository();
+        final none = <WordRef>[];
+        for (var s = 1; s <= 114; s++) {
+          for (var v = 1; v <= quran.surah(s).verseCount; v++) {
+            final verse = VerseRef(s, v);
+            for (var w = 0; w < quran.glyphWords(verse).length; w++) {
+              final text = await repo.meaning(WordRef(verse, w));
+              if (text == null) {
+                none.add(WordRef(verse, w));
+              } else {
+                expect(text, isNot(matches(RegExp('[;,>]|""'))));
+              }
+            }
+          }
+        }
+        expect(none, const [WordRef(VerseRef(7, 68), 3)]);
+        expect(await repo.verseMeaning(const VerseRef(7, 68)), isNotEmpty);
+      },
+    );
+
     test('every verse has its meaning (al-Mukhtasar)', () async {
       final repo = _words();
       expect(
@@ -248,6 +272,36 @@ void main() {
       }
       await tester.pumpAndSettle();
     }
+
+    testWidgets('a word with no meaning of its own shows the verse\'s', (
+      tester,
+    ) async {
+      final (c, _) = await pumpApp(tester);
+      c.read(readerViewModelProvider.notifier).goToVerse(const VerseRef(7, 68));
+      await tester.pumpAndSettle();
+      final word = _quran.glyphWords(const VerseRef(7, 68))[3];
+      await tester.longPressAt(
+        drawnWords(tester).firstWhere((w) => w.text == word).center,
+      );
+      await tester.pumpAndSettle();
+      expect(
+        c.read(readerViewModelProvider).selectedWord,
+        const WordRef(VerseRef(7, 68), 3),
+      );
+      await tester.tap(find.text('المعنى'));
+      await settle(tester);
+      expect(find.text('معنى الكلمة'), findsNothing);
+      expect(find.text('إخفاء معنى الآية'), findsNothing);
+      final shown = tester.widget<SelectableText>(
+        find.byKey(const Key('verse-meaning')),
+      );
+      expect(
+        shown.data,
+        await tester.runAsync(
+          () => _words().verseMeaning(const VerseRef(7, 68)),
+        ),
+      );
+    });
 
     testWidgets('shows the word with "the meaning" and "how it is said"', (
       tester,

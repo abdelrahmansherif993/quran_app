@@ -100,7 +100,8 @@ and permissions to `apk_report.txt`, and fails if the release app asks for the I
   **Tafsir Center for Quranic Studies — مركز تفسير للدراسات القرآنية** (https://tafsir.net),
   from its Quran database, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
   (see [tafsircenter/tafsir-mcp](https://github.com/tafsircenter/tafsir-mcp), `LICENSE-DATA`).
-  Changes: text kept word for word; only the character encoding was normalised (Unicode NFKC),
+  Changes: text kept word for word; only the character encoding was normalised (Unicode NFKC)
+  and slips of punctuation tidied; one entry that was only a typing slip (7:68, وَأَنَا) shows the verse's meaning instead,
   and where the mushaf prints two words as one (12:11, 41:47, 41:51) their two meanings are shown together.
 - Word pronunciation: **"QuranHive Word-by-Word Audio Dataset — © QuranHive, licensed under CC BY 4.0"**,
   https://quranhive.com. To report a problem with a recording: qh@quranhive.com.

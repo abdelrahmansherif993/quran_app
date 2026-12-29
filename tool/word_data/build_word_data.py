@@ -20,7 +20,8 @@ Sources (all CC BY 4.0, credited in README.md and in the app):
     507af2b6...808b3, plus the files in its fixes/ folder.
 
 Text is only re-encoded (Unicode NFKC, e.g. Arabic presentation forms to plain
-letters); audio is re-encoded to 12 kbps mono Opus. Nothing is reworded.
+letters) and slips of punctuation in the word meanings are tidied (see tidy);
+one entry that is only a typing slip is left out (BROKEN); audio is re-encoded to 12 kbps mono Opus. Nothing is reworded.
 
 Usage:
   DUMP=/tmp/mushaf_words.json flutter test tool/word_data/dump_mushaf_words_test.dart
@@ -56,6 +57,19 @@ def _span(n, joins):
         out.append(list(range(src, src + width)))
         src += width
     return out
+
+# Entries that say nothing: "جا" for وَأَنَا (7:68). The app then shows the
+# meaning of the whole verse. Source word numbers.
+BROKEN = {(7, 68, 4): 'جا'}
+
+
+def tidy(text):
+    """Punctuation only, never a letter: Latin ; and , to Arabic, doubled quote
+    marks, and a stray > at the end."""
+    text = re.sub(r'\s*([;,])\s*', lambda m: {';': '؛ ', ',': '، '}[m[1]], text)
+    text = re.sub(r'(?<=[\u0621-\u0652]{2})""', ' "', text).replace('""', '"')
+    return re.sub(r'>$', '.', text).strip()
+
 
 # Tafsir Center splits these mushaf glyphs in two (index of the glyph: 2 words).
 CENTER_JOINS = {(12, 11): {2: 2}, (41, 47): {24: 2}, (41, 51): {5: 2}}
@@ -94,7 +108,11 @@ def build_meanings(mushaf, center_path, mukhtasar_dir, out):
     s_i, a_i, w_i, m_i = (cols.index(c) for c in ('surah', 'ayah', 'word', 'meaning'))
     by_verse = {}
     for row in data['rows']:
-        by_verse.setdefault((row[s_i], row[a_i]), {})[row[w_i]] = nfkc(row[m_i] or '')
+        by_verse.setdefault((row[s_i], row[a_i]), {})[row[w_i]] = tidy(nfkc(row[m_i] or ''))
+
+    for (surah, verse, word), slip in BROKEN.items():
+        assert by_verse[(surah, verse)][word] == slip
+        by_verse[(surah, verse)][word] = ''
 
     texts, ids, words_out = [], {}, []
     for surah, verse, count, _ in mushaf:

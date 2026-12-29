@@ -182,6 +182,9 @@ class _MeaningPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final palette = context.palette;
     final meaning = ref.watch(wordMeaningProvider(word));
+    // A word without a meaning of its own (7:68): the verse's is shown.
+    final verseOnly = meaning.hasValue && meaning.value == null;
+    final showVerse = this.showVerse || verseOnly;
     final verse = showVerse
         ? ref.watch(verseMeaningProvider(word.verse))
         : null;
@@ -192,33 +195,35 @@ class _MeaningPanel extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _Heading('معنى الكلمة', color: palette.accent),
-          meaning.when(
-            data: (text) => SelectableText(
-              text ?? 'لا يوجد معنى مسجّل لهذه الكلمة.',
-              key: const Key('word-meaning'),
-              style: body,
-            ),
-            loading: () => const _Loading(),
-            error: (_, _) => const Text('تعذّر عرض المعنى.', style: body),
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: onToggleVerse,
-              icon: Icon(
-                showVerse
-                    ? Icons.expand_less_rounded
-                    : Icons.expand_more_rounded,
-                size: 28,
+          if (!verseOnly) ...[
+            _Heading('معنى الكلمة', color: palette.accent),
+            meaning.when(
+              data: (text) => SelectableText(
+                text ?? '',
+                key: const Key('word-meaning'),
+                style: body,
               ),
-              label: Text(
-                showVerse ? 'إخفاء معنى الآية' : 'معنى الآية كلها',
-                style: const TextStyle(fontSize: 19),
+              loading: () => const _Loading(),
+              error: (_, _) => const Text('تعذّر عرض المعنى.', style: body),
+            ),
+            const SizedBox(height: 8),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: onToggleVerse,
+                icon: Icon(
+                  showVerse
+                      ? Icons.expand_less_rounded
+                      : Icons.expand_more_rounded,
+                  size: 28,
+                ),
+                label: Text(
+                  showVerse ? 'إخفاء معنى الآية' : 'معنى الآية كلها',
+                  style: const TextStyle(fontSize: 19),
+                ),
               ),
             ),
-          ),
+          ],
           if (verse != null) ...[
             _Heading('معنى الآية', color: palette.accent),
             verse.when(
