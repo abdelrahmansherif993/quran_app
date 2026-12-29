@@ -1,0 +1,23 @@
+# Builds the iPhone app on Codemagic, for when GitHub has no free Mac.
+# Started by hand only: there is no `triggering` section. The IPA is unsigned:
+# SideStore, AltStore or Sideloadly sign it with your own Apple Account.
+workflows:
+  ios-ipa:
+    name: iPhone app file (IPA)
+    # The Mac that personal accounts get free minutes on.
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.3
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get packages
+        script: flutter pub get
+      - name: Build the app
+        script: flutter build ios --release --no-codesign
+      - name: Pack the IPA and check it
+        script: bash tool/pack_ipa.sh 'Codemagic M2'
+    artifacts:
+      - out/MushafAlBirr.ipa
+      - out/ipa_report.txt
