@@ -244,6 +244,8 @@ void main() {
       tester.view.physicalSize = const Size(1170, 2532);
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
+      // A file still loading when the last test ended would never arrive.
+      rootBundle.clear();
       SharedPreferences.setMockInitialValues({'reader.lastPage': page});
       final sp = await SharedPreferences.getInstance();
       final player = _FakePlayer();
@@ -263,8 +265,15 @@ void main() {
     }
 
     Future<void> settle(WidgetTester tester) async {
-      // Assets load off the test clock.
-      for (var i = 0; i < 5; i++) {
+      // Assets load off the test clock: wait for the turning wheel to go
+      // (a busy computer can take seconds).
+      for (
+        var i = 0;
+        i < 5 ||
+            i < 200 &&
+                find.byType(CircularProgressIndicator).evaluate().isNotEmpty;
+        i++
+      ) {
         await tester.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 50)),
         );
