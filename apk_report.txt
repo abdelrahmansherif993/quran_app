@@ -1,0 +1,3 @@
+commit: 0cb5cdfa78a90a9d7f16cfa41577367ada6fab44
+MushafAlBirr-old-phones.apk: package: name='com.quran.reader.quran_app' versionCode='1011' versionName='1.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16', sha256 c854498cd3cbca27edfdeae35976f140907f091a60147a3e1c3c9b2f9367b618
+MushafAlBirr.apk: package: name='com.quran.reader.quran_app' versionCode='2011' versionName='1.2.0' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16', sha256 be931e38d9d4ad2c5774132cacd9d6971b72b34a3e53d588dd676d3fd0e509fb
